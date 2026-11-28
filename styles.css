@@ -568,7 +568,7 @@ h1 em {
 
 .work-grid {
   display: grid;
-  grid-template-columns: 1.18fr 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 5rem;
 }
@@ -885,10 +885,6 @@ h1 em {
 
   .work-grid {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .work-card-featured {
-    grid-column: 1 / -1;
   }
 
   .ai-band {

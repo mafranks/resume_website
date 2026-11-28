@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Dark navy rounded badge -->
+  <rect width="64" height="64" rx="14" fill="#0b1120"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.75"/>
+
+  <!-- Left Ear (Orange calico patch) -->
+  <path d="M13 28 L10 10 L26 18 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M15 24 L13.5 14.5 L22 19 Z" fill="#f472b6"/>
+
+  <!-- Right Ear (Charcoal calico patch) -->
+  <path d="M51 28 L54 10 L38 18 Z" fill="#334155" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M49 24 L50.5 14.5 L42 19 Z" fill="#f472b6"/>
+
+  <!-- Cat Head (White base) -->
+  <ellipse cx="32" cy="34" rx="21" ry="18" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+
+  <!-- Orange Calico Patch (Left forehead) -->
+  <path d="M13 31 C13 20, 22 17, 30 17 C27 25, 22 29, 13 31 Z" fill="#f59e0b"/>
+
+  <!-- Charcoal Calico Patch (Right forehead) -->
+  <path d="M51 31 C51 20, 42 17, 35 17 C38 25, 42 29, 51 31 Z" fill="#334155"/>
+
+  <!-- Re-stroke head outline cleanly over patches -->
+  <ellipse cx="32" cy="34" rx="21" ry="18" fill="none" stroke="#0f172a" stroke-width="3"/>
+
+  <!-- Cute Sparkly Eyes -->
+  <circle cx="24" cy="34" r="4" fill="#0f172a"/>
+  <circle cx="22.8" cy="32.6" r="1.4" fill="#ffffff"/>
+  <circle cx="40" cy="34" r="4" fill="#0f172a"/>
+  <circle cx="38.8" cy="32.6" r="1.4" fill="#ffffff"/>
+
+  <!-- Pink Nose & Happy Cat Smile -->
+  <polygon points="32,40.5 29.2,37.8 34.8,37.8" fill="#f472b6"/>
+  <path d="M27.5 42 Q30 44.8 32 41.5 Q34 44.8 36.5 42" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sky-blue Collar & Tiny Gold Bell -->
+  <path d="M19 49 Q32 54 45 49" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="54" r="4.5" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="32" cy="54.8" r="1" fill="#0f172a"/>
+</svg>

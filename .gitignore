@@ -1,0 +1,3 @@
+# Keep local-only developer testing tools out of GitHub Pages
+dev-tools.js
+**/dev-tools.js
