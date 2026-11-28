@@ -378,8 +378,10 @@
         const MAGIC_SPELLS = {
             fire:      { id: 'fire',      name: 'Fireball',   short: 'Fireball', baseCost: 6, atkRatio: 0.7, powerMult: 2.6, key: '1', hex: '#f97316', color: 0xf97316, bg: 0x431407 },
             freeze:    { id: 'freeze',    name: 'Frost Nova', short: 'Frost',    baseCost: 8, atkRatio: 0.5, powerMult: 2.0, key: '2', hex: '#38bdf8', color: 0x38bdf8, bg: 0x082f49 },
-            lightning: { id: 'lightning', name: 'Thunder',    short: 'Thunder',  baseCost: 9, atkRatio: 0.6, powerMult: 2.3, key: '3', hex: '#facc15', color: 0xfacc15, bg: 0x422006 }
+            lightning: { id: 'lightning', name: 'Thunder',    short: 'Thunder',  baseCost: 9, atkRatio: 0.6, powerMult: 2.3, key: '3', hex: '#facc15', color: 0xfacc15, bg: 0x422006 },
+            heal:      { id: 'heal',      name: 'Heal',       short: 'Heal',     isHeal: true, healPct: 0.50, mpCostPct: 0.60, key: '4', hex: '#4ade80', color: 0x22c55e, bg: 0x052e16 }
         };
+        const SPELL_ORDER = ['fire', 'freeze', 'lightning', 'heal'];
 
         const MONSTERS = [
             {
@@ -1062,6 +1064,7 @@
                 this.input.keyboard.on('keydown-ONE',   () => { if (!isInputBlocked()) this.castMagic('fire'); });
                 this.input.keyboard.on('keydown-TWO',   () => { if (!isInputBlocked()) this.castMagic('freeze'); });
                 this.input.keyboard.on('keydown-THREE', () => { if (!isInputBlocked()) this.castMagic('lightning'); });
+                this.input.keyboard.on('keydown-FOUR',  () => { if (!isInputBlocked()) this.castMagic('heal'); });
 
                 if (this.S.isDead) {
                     this.handleMattDefeated();
@@ -1565,19 +1568,18 @@
             }
 
             drawMagicBar() {
-                const spellOrder = ['fire', 'freeze', 'lightning'];
-                spellOrder.forEach((id, idx) => {
+                SPELL_ORDER.forEach((id, idx) => {
                     const sp = MAGIC_SPELLS[id];
                     let bx, by, bw, bh;
                     if (this.isPortrait) {
-                        bw = 138;
+                        bw = 104;
                         bh = 36;
-                        bx = 77 + idx * 148;
+                        bx = 60 + idx * 110;
                         by = 403;
                     } else {
-                        bw = 102;
+                        bw = 76;
                         bh = 40;
-                        bx = 392 + idx * 108;
+                        bx = 381 + idx * 80;
                         by = 472;
                     }
 
@@ -1585,9 +1587,9 @@
                         .setStrokeStyle(1.5, 0x334155, 0.9)
                         .setInteractive({ useHandCursor: true });
                     const title = this.add.text(bx, by - 6, sp.short, {
-                        fontSize: this.isPortrait ? '11.5px' : '11.5px', fontStyle: 'bold', color: '#64748b'
+                        fontSize: this.isPortrait ? '11px' : '10px', fontStyle: 'bold', color: '#64748b'
                     }).setOrigin(0.5);
-                    const sub = this.add.text(bx, by + 8, `No Gem`, {
+                    const sub = this.add.text(bx, by + 8, sp.isHeal ? '+50% HP' : 'No Gem', {
                         fontSize: '9px', color: '#475569'
                     }).setOrigin(0.5);
 
@@ -1598,12 +1600,17 @@
 
             getSpellStats(elemId) {
                 const sp = MAGIC_SPELLS[elemId];
+                if (sp.isHeal) {
+                    const healAmount = Math.max(1, Math.round(this.S.mattMaxHp * sp.healPct));
+                    const cost = Math.max(1, Math.round(this.S.mattMaxMp * sp.mpCostPct));
+                    return { sp, power: 1, damage: 0, level: 0, healAmount, cost, freezeMs: 0 };
+                }
                 const power = elemId === 'fire'
                     ? this.S.magicFire
                     : elemId === 'freeze'
                         ? this.S.magicFreeze
                         : this.S.magicLightning;
-                if (power <= 0) return { sp, power: 0, damage: 0, level: 0, cost: sp.baseCost, freezeMs: 0 };
+                if (power <= 0) return { sp, power: 0, damage: 0, level: 0, healAmount: 0, cost: sp.baseCost, freezeMs: 0 };
 
                 const damage = Math.round(this.S.mattAtk * sp.atkRatio + power * sp.powerMult);
                 const level = Math.max(1, Math.ceil(damage / 50));
@@ -1611,22 +1618,23 @@
                 const rawCost = sp.baseCost + Math.round(Math.pow(power, 0.62) * 1.5);
                 const cost = Math.min(this.S.mattMaxMp, rawCost);
                 const freezeMs = elemId === 'freeze' ? Math.min(3600, 1800 + power * 45) : 0;
-                return { sp, power, damage, level, cost, freezeMs };
+                return { sp, power, damage, level, healAmount: 0, cost, freezeMs };
             }
 
             updateMagicBarUI() {
                 const cdReady = this.mattAttackElapsed >= this.mattAttackCooldownMs;
 
-                for (const id of ['fire', 'freeze', 'lightning']) {
+                for (const id of SPELL_ORDER) {
                     const ui = this.magicButtons[id];
                     if (!ui) continue;
                     const { sp, power, level, cost } = this.getSpellStats(id);
-                    const hasGem = power > 0;
+                    const hasAccess = sp.isHeal || power > 0;
                     const hasMp = this.S.mattMp >= cost;
+                    const needsHeal = !sp.isHeal || this.S.mattHp < this.S.mattMaxHp;
 
                     const isQueued = this.queuedSpell === id;
-                    ui.title.setText(hasGem ? `${sp.short} Lv.${level}` : sp.short);
-                    if (!hasGem) {
+                    ui.title.setText(sp.isHeal ? `${sp.short} +50%` : (hasAccess ? `${sp.short} Lv.${level}` : sp.short));
+                    if (!hasAccess) {
                         ui.bg.setFillStyle(0x0b1324, 0.85);
                         ui.bg.setStrokeStyle(1.2, 0x334155, 0.7);
                         ui.title.setColor('#64748b');
@@ -1638,7 +1646,7 @@
                         ui.title.setColor('#ffffff');
                         ui.sub.setText(`QUEUED · ${cost} MP`);
                         ui.sub.setColor('#fef08a');
-                    } else if (hasMp && cdReady) {
+                    } else if (hasMp && cdReady && needsHeal) {
                         ui.bg.setFillStyle(sp.bg, 0.98);
                         ui.bg.setStrokeStyle(1.8, sp.color, 1);
                         ui.title.setColor(sp.hex);
@@ -1648,7 +1656,11 @@
                         ui.bg.setFillStyle(0x0f172a, 0.92);
                         ui.bg.setStrokeStyle(1.3, sp.color, 0.45);
                         ui.title.setColor(sp.hex);
-                        ui.sub.setText(hasMp ? `Queue (${cost} MP)` : `Need ${cost} MP`);
+                        ui.sub.setText(
+                            !needsHeal
+                                ? `Full HP (${cost} MP)`
+                                : (hasMp ? `Queue (${cost} MP)` : `Need ${cost} MP`)
+                        );
                         ui.sub.setColor('#94a3b8');
                     }
                 }
@@ -2767,12 +2779,66 @@
 
             castMagic(elemId) {
                 if (this.S.isDead || this.modalContainer) return;
-                if (this.S.isPaused) {
+                const { sp, power: elemPower, damage: baseSpellDmg, healAmount, cost: mpCost, freezeMs } = this.getSpellStats(elemId);
+
+                if (this.S.isPaused && !sp.isHeal) {
                     this.logText.setColor('#fde68a');
                     this.logText.setText('Attacks are paused! Tap Resume to cast spells.');
                     return;
                 }
-                const { sp, power: elemPower, damage: baseSpellDmg, cost: mpCost, freezeMs } = this.getSpellStats(elemId);
+
+                if (sp.isHeal) {
+                    if (this.S.mattHp >= this.S.mattMaxHp) {
+                        this.logText.setColor('#94a3b8');
+                        this.logText.setText(`${this.S.heroName} is already at full health!`);
+                        return;
+                    }
+                    if (this.S.mattMp < mpCost) {
+                        this.logText.setColor('#93c5fd');
+                        this.logText.setText(`Not enough Mana for Heal! (Need ${mpCost} MP [60%], have ${this.S.mattMp} MP)`);
+                        return;
+                    }
+                    if (!this.S.isPaused && this.mattAttackElapsed < this.mattAttackCooldownMs) {
+                        if (this.queuedSpell === elemId) {
+                            this.queuedSpell = null;
+                            this.logText.setColor('#94a3b8');
+                            this.logText.setText('Unqueued Heal.');
+                        } else {
+                            this.queuedSpell = elemId;
+                            this.logText.setColor(sp.hex);
+                            this.logText.setText(`Heal (${mpCost} MP) QUEUED — will cast on ${heroPossessive(this.S.heroName)} next turn!`);
+                        }
+                        this.updateMagicBarUI();
+                        return;
+                    }
+
+                    this.queuedSpell = null;
+                    this.S.mattMp -= mpCost;
+                    const actualHeal = Math.min(healAmount, this.S.mattMaxHp - this.S.mattHp);
+                    this.S.mattHp += actualHeal;
+                    if (!this.S.isPaused) {
+                        this.mattAttackElapsed = 0;
+                        if (this.mattCdFill) this.mattCdFill.width = 0;
+                    }
+                    this.updateStatsDisplay();
+
+                    const hx = this.mattBaseX;
+                    const hy = this.mattBaseY - this.L.mattH * 0.5;
+                    const ring = this.add.circle(hx, hy, 16, 0x22c55e, 0.32)
+                        .setStrokeStyle(3.5, 0x86efac, 0.95).setDepth(55);
+                    this.tweens.add({
+                        targets: ring,
+                        scale: 3.1, alpha: 0, duration: 380, ease: 'Cubic.easeOut',
+                        onComplete: () => ring.destroy()
+                    });
+                    this.spawnParticleBurst(hx, hy, {
+                        speedMin: 45, speedMax: 135, scaleStart: 0.52, lifespan: 560, tint: [0x22c55e, 0x86efac, 0xfef08a], count: 20
+                    });
+                    this.spawnFloatingText(hx, this.mattBaseY - this.L.mattH + 6, `+${actualHeal} HEAL!`, '#4ade80', '20px');
+                    this.logText.setColor('#4ade80');
+                    this.logText.setText(`${this.S.heroName} cast Heal (-${mpCost} MP) and restored +${actualHeal} HP (50% Max HP)!`);
+                    return;
+                }
 
                 if (elemPower <= 0) {
                     this.logText.setColor('#94a3b8');
