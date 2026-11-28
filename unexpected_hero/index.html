@@ -1603,14 +1603,15 @@
                     : elemId === 'freeze'
                         ? this.S.magicFreeze
                         : this.S.magicLightning;
-                if (power <= 0) return { sp, power: 0, damage: 0, cost: sp.baseCost, freezeMs: 0 };
+                if (power <= 0) return { sp, power: 0, damage: 0, level: 0, cost: sp.baseCost, freezeMs: 0 };
 
                 const damage = Math.round(this.S.mattAtk * sp.atkRatio + power * sp.powerMult);
+                const level = Math.max(1, Math.ceil(damage / 50));
                 // Stronger spells (from rarer gems & stacked same-type gem bonuses) cost more MP
                 const rawCost = sp.baseCost + Math.round(Math.pow(power, 0.62) * 1.5);
                 const cost = Math.min(this.S.mattMaxMp, rawCost);
                 const freezeMs = elemId === 'freeze' ? Math.min(3600, 1800 + power * 45) : 0;
-                return { sp, power, damage, cost, freezeMs };
+                return { sp, power, damage, level, cost, freezeMs };
             }
 
             updateMagicBarUI() {
@@ -1619,36 +1620,33 @@
                 for (const id of ['fire', 'freeze', 'lightning']) {
                     const ui = this.magicButtons[id];
                     if (!ui) continue;
-                    const { sp, power, damage, cost } = this.getSpellStats(id);
+                    const { sp, power, level, cost } = this.getSpellStats(id);
                     const hasGem = power > 0;
                     const hasMp = this.S.mattMp >= cost;
 
                     const isQueued = this.queuedSpell === id;
+                    ui.title.setText(hasGem ? `${sp.short} Lv.${level}` : sp.short);
                     if (!hasGem) {
                         ui.bg.setFillStyle(0x0b1324, 0.85);
                         ui.bg.setStrokeStyle(1.2, 0x334155, 0.7);
-                        ui.title.setText(sp.short);
                         ui.title.setColor('#64748b');
                         ui.sub.setText('Equip Gem');
                         ui.sub.setColor('#475569');
                     } else if (isQueued) {
                         ui.bg.setFillStyle(sp.bg, 1);
                         ui.bg.setStrokeStyle(2.5, 0xffffff, 1);
-                        ui.title.setText(`${sp.short} (${damage})`);
                         ui.title.setColor('#ffffff');
                         ui.sub.setText(`QUEUED · ${cost} MP`);
                         ui.sub.setColor('#fef08a');
                     } else if (hasMp && cdReady) {
                         ui.bg.setFillStyle(sp.bg, 0.98);
                         ui.bg.setStrokeStyle(1.8, sp.color, 1);
-                        ui.title.setText(`${sp.short} (${damage})`);
                         ui.title.setColor(sp.hex);
                         ui.sub.setText(this.isPortrait ? `${cost} MP` : `${cost} MP [${sp.key}]`);
                         ui.sub.setColor('#f8fafc');
                     } else {
                         ui.bg.setFillStyle(0x0f172a, 0.92);
                         ui.bg.setStrokeStyle(1.3, sp.color, 0.45);
-                        ui.title.setText(`${sp.short} (${damage})`);
                         ui.title.setColor(sp.hex);
                         ui.sub.setText(hasMp ? `Queue (${cost} MP)` : `Need ${cost} MP`);
                         ui.sub.setColor('#94a3b8');
@@ -2680,7 +2678,7 @@
                 let totalDmg = this.S.mattAtk;
                 let fireDmg = this.S.magicFire;
                 let freezeDmg = this.S.magicFreeze;
-                let boltDmg = this.S.magicLightning;
+                let boltDmg = (this.S.magicLightning > 0 && Math.random() < 0.50) ? this.S.magicLightning : 0;
                 let zapCrit = false;
 
                 if (boltDmg > 0) {
