@@ -376,72 +376,148 @@
         const ITEM_PREFIXES = ['Iron', 'Shadow', 'Mana', 'Swift', 'Royal', 'Storm', 'Titan', 'Radiant', 'Abyssal', 'Mystic'];
 
         const MAGIC_SPELLS = {
-            fire:      { id: 'fire',      name: 'Fireball',   short: 'Fireball', baseCost: 6, atkRatio: 0.7, powerMult: 2.6, key: '1', hex: '#f97316', color: 0xf97316, bg: 0x431407 },
-            freeze:    { id: 'freeze',    name: 'Frost Nova', short: 'Frost',    baseCost: 8, atkRatio: 0.5, powerMult: 2.0, key: '2', hex: '#38bdf8', color: 0x38bdf8, bg: 0x082f49 },
-            lightning: { id: 'lightning', name: 'Thunder',    short: 'Thunder',  baseCost: 9, atkRatio: 0.6, powerMult: 2.3, key: '3', hex: '#facc15', color: 0xfacc15, bg: 0x422006 },
+            fire:      { id: 'fire',      name: 'Fireball',   short: 'Fireball', baseCost: 6, atkRatio: 0.7, powerMult: 2.6, critChance: 0.30, key: '1', hex: '#f97316', color: 0xf97316, bg: 0x431407 },
+            freeze:    { id: 'freeze',    name: 'Frost Nova', short: 'Frost',    baseCost: 8, atkRatio: 0.5, powerMult: 2.0, critChance: 0.30, key: '2', hex: '#38bdf8', color: 0x38bdf8, bg: 0x082f49 },
+            lightning: { id: 'lightning', name: 'Thunder',    short: 'Thunder',  baseCost: 9, atkRatio: 0.6, powerMult: 2.3, critChance: 0.45, key: '3', hex: '#facc15', color: 0xfacc15, bg: 0x422006 },
             heal:      { id: 'heal',      name: 'Heal',       short: 'Heal',     isHeal: true, healPct: 0.50, mpCostPct: 0.60, key: '4', hex: '#4ade80', color: 0x22c55e, bg: 0x052e16 }
         };
         const SPELL_ORDER = ['fire', 'freeze', 'lightning', 'heal'];
 
         const MONSTERS = [
             {
-                key: 'slime',
-                name: 'Green Slime',
-                baseHp: 11,
-                baseAtk: 4,
-                baseXp: 10,
-                baseGold: 6,
-                attackIntervalMs: 2100,
-                displayHeight: 142,
-                portraitHeight: 102,
-                groundOffset: 8,
-                tierBoost: 0,
-                bobAmount: 7
+                key: 'slime', name: 'Green Slime', short: 'Slime', unlockKills: 0,
+                baseHp: 11, baseAtk: 4, baseXp: 10, baseGold: 6, attackIntervalMs: 2100,
+                displayHeight: 142, portraitHeight: 102, groundOffset: 8, tierBoost: 0, bobAmount: 7
             },
             {
-                key: 'goblin',
-                name: 'Sneaky Goblin',
-                baseHp: 20,
-                baseAtk: 7,
-                baseXp: 18,
-                baseGold: 11,
-                attackIntervalMs: 1700,
-                displayHeight: 174,
-                portraitHeight: 124,
-                groundOffset: 2,
-                tierBoost: 1,
-                bobAmount: 5
+                key: 'goblin', name: 'Sneaky Goblin', short: 'Goblin', unlockKills: 0,
+                baseHp: 19, baseAtk: 6, baseXp: 16, baseGold: 11, attackIntervalMs: 1750,
+                displayHeight: 172, portraitHeight: 122, groundOffset: 2, tierBoost: 1, bobAmount: 5
             },
             {
-                key: 'orc',
-                name: 'Orc Brute',
-                baseHp: 34,
-                baseAtk: 11,
-                baseXp: 32,
-                baseGold: 20,
-                attackIntervalMs: 2200,
-                displayHeight: 204,
-                portraitHeight: 142,
-                groundOffset: -4,
-                tierBoost: 2,
-                bobAmount: 4
+                key: 'bat', name: 'Cave Bat', short: 'Bat', unlockKills: 0,
+                baseHp: 15, baseAtk: 5, baseXp: 14, baseGold: 9, attackIntervalMs: 1450,
+                displayHeight: 152, portraitHeight: 110, groundOffset: -18, tierBoost: 0, bobAmount: 11
+            },
+            {
+                key: 'mushroom', name: 'Spore Shroom', short: 'Shroom', unlockKills: 1,
+                baseHp: 24, baseAtk: 6, baseXp: 18, baseGold: 12, attackIntervalMs: 2250,
+                displayHeight: 156, portraitHeight: 112, groundOffset: 4, tierBoost: 1, bobAmount: 6
+            },
+            {
+                key: 'kobold', name: 'Kobold Miner', short: 'Kobold', unlockKills: 2,
+                baseHp: 22, baseAtk: 7, baseXp: 20, baseGold: 18, attackIntervalMs: 1850,
+                displayHeight: 168, portraitHeight: 120, groundOffset: 2, tierBoost: 1, bobAmount: 5
+            },
+            {
+                key: 'skeleton', name: 'Skeleton Warrior', short: 'Skeleton', unlockKills: 3,
+                baseHp: 23, baseAtk: 9, baseXp: 23, baseGold: 15, attackIntervalMs: 1750,
+                displayHeight: 186, portraitHeight: 132, groundOffset: 0, tierBoost: 1, bobAmount: 4
+            },
+            {
+                key: 'wolf', name: 'Dire Wolf', short: 'Wolf', unlockKills: 4,
+                baseHp: 25, baseAtk: 9, baseXp: 24, baseGold: 14, attackIntervalMs: 1420,
+                displayHeight: 164, portraitHeight: 118, groundOffset: 4, tierBoost: 1, bobAmount: 5
+            },
+            {
+                key: 'spider', name: 'Giant Spider', short: 'Spider', unlockKills: 5,
+                baseHp: 26, baseAtk: 9, baseXp: 25, baseGold: 16, attackIntervalMs: 1550,
+                displayHeight: 154, portraitHeight: 112, groundOffset: 6, tierBoost: 1, bobAmount: 6
+            },
+            {
+                key: 'orc', name: 'Orc Brute', short: 'Orc', unlockKills: 6,
+                baseHp: 35, baseAtk: 11, baseXp: 32, baseGold: 20, attackIntervalMs: 2200,
+                displayHeight: 204, portraitHeight: 142, groundOffset: -4, tierBoost: 2, bobAmount: 4
+            },
+            {
+                key: 'bandit', name: 'Shadow Rogue', short: 'Rogue', unlockKills: 7,
+                baseHp: 27, baseAtk: 11, baseXp: 29, baseGold: 24, attackIntervalMs: 1480,
+                displayHeight: 184, portraitHeight: 130, groundOffset: 0, tierBoost: 2, bobAmount: 5
+            },
+            {
+                key: 'imp', name: 'Fire Imp', short: 'Imp', unlockKills: 8,
+                baseHp: 24, baseAtk: 11, baseXp: 28, baseGold: 19, attackIntervalMs: 1600,
+                displayHeight: 162, portraitHeight: 116, groundOffset: -12, tierBoost: 2, bobAmount: 9
+            },
+            {
+                key: 'ghost', name: 'Phantom Wisp', short: 'Wisp', unlockKills: 9,
+                baseHp: 26, baseAtk: 10, baseXp: 30, baseGold: 20, attackIntervalMs: 1700,
+                displayHeight: 176, portraitHeight: 126, groundOffset: -16, tierBoost: 2, bobAmount: 12
+            },
+            {
+                key: 'lizardman', name: 'Swamp Lizardman', short: 'Lizard', unlockKills: 10,
+                baseHp: 34, baseAtk: 11, baseXp: 33, baseGold: 22, attackIntervalMs: 1900,
+                displayHeight: 192, portraitHeight: 136, groundOffset: -2, tierBoost: 2, bobAmount: 4
+            },
+            {
+                key: 'mimic', name: 'Treasure Mimic', short: 'Mimic', unlockKills: 11,
+                baseHp: 38, baseAtk: 12, baseXp: 36, baseGold: 36, attackIntervalMs: 1950,
+                displayHeight: 164, portraitHeight: 118, groundOffset: 4, tierBoost: 3, bobAmount: 6
+            },
+            {
+                key: 'yeti', name: 'Frost Yeti', short: 'Yeti', unlockKills: 12,
+                baseHp: 42, baseAtk: 12, baseXp: 38, baseGold: 25, attackIntervalMs: 2250,
+                displayHeight: 208, portraitHeight: 146, groundOffset: -4, tierBoost: 2, bobAmount: 4
+            },
+            {
+                key: 'golem', name: 'Stone Golem', short: 'Golem', unlockKills: 13,
+                baseHp: 46, baseAtk: 13, baseXp: 40, baseGold: 26, attackIntervalMs: 2450,
+                displayHeight: 206, portraitHeight: 144, groundOffset: -4, tierBoost: 3, bobAmount: 3
+            },
+            {
+                key: 'harpy', name: 'Storm Harpy', short: 'Harpy', unlockKills: 14,
+                baseHp: 31, baseAtk: 13, baseXp: 36, baseGold: 24, attackIntervalMs: 1450,
+                displayHeight: 186, portraitHeight: 132, groundOffset: -14, tierBoost: 2, bobAmount: 10
+            },
+            {
+                key: 'eyeball', name: 'Abyssal Eye', short: 'Eye', unlockKills: 15,
+                baseHp: 33, baseAtk: 14, baseXp: 40, baseGold: 27, attackIntervalMs: 1750,
+                displayHeight: 174, portraitHeight: 124, groundOffset: -16, tierBoost: 3, bobAmount: 11
+            },
+            {
+                key: 'sentinel', name: 'Rune Sentinel', short: 'Sentinel', unlockKills: 16,
+                baseHp: 40, baseAtk: 13, baseXp: 42, baseGold: 30, attackIntervalMs: 1950,
+                displayHeight: 196, portraitHeight: 138, groundOffset: -10, tierBoost: 3, bobAmount: 8
+            },
+            {
+                key: 'flame_elem', name: 'Flame Elemental', short: 'Elemental', unlockKills: 18,
+                baseHp: 38, baseAtk: 15, baseXp: 45, baseGold: 31, attackIntervalMs: 1680,
+                displayHeight: 196, portraitHeight: 138, groundOffset: -10, tierBoost: 3, bobAmount: 9
             }
         ];
 
-        const BOSS_MONSTER = {
-            key: 'boss',
-            name: 'Shadow Dragon Knight',
-            isBoss: true,
-            baseHp: 148,
-            baseAtk: 19,
-            baseXp: 150,
-            attackIntervalMs: 2050,
-            displayHeight: 224,
-            portraitHeight: 152,
-            groundOffset: -4,
-            tierBoost: 4,
-            bobAmount: 4
-        };
+        const BOSS_MONSTERS = [
+            {
+                key: 'boss', name: 'Shadow Dragon Knight', isBoss: true,
+                baseHp: 148, baseAtk: 19, baseXp: 150, attackIntervalMs: 2050,
+                displayHeight: 224, portraitHeight: 152, groundOffset: -4, tierBoost: 4, bobAmount: 4,
+                auraColor: 0xa855f7, auraStroke: 0xef4444
+            },
+            {
+                key: 'boss_lich', name: 'Lich Overlord', isBoss: true,
+                baseHp: 140, baseAtk: 21, baseXp: 158, attackIntervalMs: 1900,
+                displayHeight: 222, portraitHeight: 150, groundOffset: -6, tierBoost: 4, bobAmount: 7,
+                auraColor: 0x22c55e, auraStroke: 0xa855f7
+            },
+            {
+                key: 'boss_inferno', name: 'Inferno Titan', isBoss: true,
+                baseHp: 164, baseAtk: 22, baseXp: 166, attackIntervalMs: 2200,
+                displayHeight: 228, portraitHeight: 156, groundOffset: -4, tierBoost: 4, bobAmount: 4,
+                auraColor: 0xf97316, auraStroke: 0xef4444
+            },
+            {
+                key: 'boss_frost', name: 'Glacial Monarch', isBoss: true,
+                baseHp: 158, baseAtk: 18, baseXp: 162, attackIntervalMs: 2000,
+                displayHeight: 224, portraitHeight: 152, groundOffset: -4, tierBoost: 4, bobAmount: 5,
+                auraColor: 0x38bdf8, auraStroke: 0x93c5fd
+            },
+            {
+                key: 'boss_storm', name: 'Storm Colossus', isBoss: true,
+                baseHp: 152, baseAtk: 20, baseXp: 165, attackIntervalMs: 1780,
+                displayHeight: 226, portraitHeight: 154, groundOffset: -4, tierBoost: 4, bobAmount: 5,
+                auraColor: 0xeab308, auraStroke: 0x818cf8
+            }
+        ];
 
         function getXpForLevel(lv) {
             return Math.round(25 * Math.pow(lv, 1.65));
@@ -626,7 +702,8 @@
                 gemPage: 0,
                 isDead: false,
                 isPaused: false,
-                autoAttack: true
+                autoAttack: true,
+                specialCharge: 0
             };
         }
 
@@ -753,7 +830,8 @@
                 })).filter(e => e.item) : [],
                 selectedGemSlotKey: SOCKETABLE_SLOT_KEYS.includes(state.selectedGemSlotKey) ? state.selectedGemSlotKey : 'weapon',
                 autoAttack: !!state.autoAttack,
-                isDead: !!state.isDead
+                isDead: !!state.isDead,
+                specialCharge: Math.max(0, Math.min(100, Math.round(Number(state.specialCharge) || 0)))
             };
         }
 
@@ -808,6 +886,7 @@
             state.selectedGemSlotKey = SOCKETABLE_SLOT_KEYS.includes(data.selectedGemSlotKey) ? data.selectedGemSlotKey : 'weapon';
             state.autoAttack = data.autoAttack !== undefined ? !!data.autoAttack : true;
             state.isDead = !!data.isDead;
+            state.specialCharge = Math.max(0, Math.min(100, Number(data.specialCharge) || 0));
             state.isPaused = false;
             state.mattHp = Math.max(0, Math.floor(Number(data.mattHp ?? state.baseMaxHp)));
             state.mattMp = Math.max(0, Math.floor(Number(data.mattMp ?? state.baseMaxMp)));
@@ -961,7 +1040,12 @@
             }
 
             preload() {
-                for (const key of ['matt', 'sugar', 'slime', 'goblin', 'orc', 'boss', 'gabby']) {
+                const spriteKeys = [
+                    'matt', 'sugar', 'gabby',
+                    ...MONSTERS.map(m => m.key),
+                    ...BOSS_MONSTERS.map(b => b.key)
+                ];
+                for (const key of spriteKeys) {
                     if (!this.textures.exists(key)) this.load.image(key, `assets/sprites/${key}.png`);
                 }
             }
@@ -994,18 +1078,18 @@
                 this.L = this.isPortrait ? {
                     arenaCenterX: 225,
                     arenaW: 450,
-                    arenaFloorY: 316,
-                    sugarX: 48,  sugarY: 328, sugarH: 66,
-                    mattX: 148,  mattY: 326,  mattH: 130, mattBarW: 120,
-                    enemyX: 342, dropY: 316,
+                    arenaFloorY: 306,
+                    sugarX: 48,  sugarY: 316, sugarH: 66,
+                    mattX: 148,  mattY: 314,  mattH: 126, mattBarW: 120,
+                    enemyX: 342, dropY: 306,
                     modalCenterX: 225, modalCenterY: 400
                 } : {
                     arenaCenterX: 340,
                     arenaW: 680,
-                    arenaFloorY: 420,
-                    sugarX: 82,  sugarY: 436, sugarH: 86,
-                    mattX: 225,  mattY: 432,  mattH: 184, mattBarW: 150,
-                    enemyX: 535, dropY: 420,
+                    arenaFloorY: 404,
+                    sugarX: 82,  sugarY: 420, sugarH: 86,
+                    mattX: 225,  mattY: 416,  mattH: 180, mattBarW: 150,
+                    enemyX: 535, dropY: 404,
                     modalCenterX: 340, modalCenterY: 300
                 };
 
@@ -1037,6 +1121,7 @@
                 this.createCompanionSugar();
                 this.drawMagicBar();
                 this.drawPotionBar();
+                this.drawSpecialBar();
                 if (this.isPortrait) this.drawPortraitActionBar();
                 this.createCombatLog();
 
@@ -1046,6 +1131,7 @@
                 this.createPausedBanner();
                 this.updatePauseUI();
                 this.updateAutoAttackUI();
+                this.updateSpecialBarUI();
 
                 // Hotkeys (ignore while typing in any input/select element or when an HTML overlay is open)
                 const isInputBlocked = () => {
@@ -1065,6 +1151,8 @@
                 this.input.keyboard.on('keydown-TWO',   () => { if (!isInputBlocked()) this.castMagic('freeze'); });
                 this.input.keyboard.on('keydown-THREE', () => { if (!isInputBlocked()) this.castMagic('lightning'); });
                 this.input.keyboard.on('keydown-FOUR',  () => { if (!isInputBlocked()) this.castMagic('heal'); });
+                this.input.keyboard.on('keydown-SPACE', () => { if (!isInputBlocked()) this.useSpecialAttack(); });
+                this.input.keyboard.on('keydown-R',     () => { if (!isInputBlocked()) this.useSpecialAttack(); });
 
                 if (this.S.isDead) {
                     this.handleMattDefeated();
@@ -1124,6 +1212,11 @@
                     }
                 } else {
                     this.mpRegenBuffer = 0;
+                }
+
+                // Build up Special Attack gauge passively over time during active combat (+1% / sec)
+                if (this.S.specialCharge < 100) {
+                    this.addSpecialCharge((delta / 1000) * 1.0);
                 }
 
                 // Tick each alive enemy's freeze/chill status and independent attack bar
@@ -1461,9 +1554,9 @@
             }
 
             drawPortraitActionBar() {
-                const y = 446;
+                const y = 456;
                 const w = 82;
-                const h = 38;
+                const h = 34;
 
                 // Pause Attacks button
                 this.pauseBtnBg = this.add.rectangle(53, y, w, h, 0x1e293b, 0.96)
@@ -1573,25 +1666,26 @@
                     let bx, by, bw, bh;
                     if (this.isPortrait) {
                         bw = 104;
-                        bh = 36;
+                        bh = 32;
                         bx = 60 + idx * 110;
-                        by = 403;
+                        by = 420;
                     } else {
                         bw = 76;
-                        bh = 40;
+                        bh = 34;
                         bx = 381 + idx * 80;
-                        by = 472;
+                        by = 464;
                     }
 
                     const bg = this.add.rectangle(bx, by, bw, bh, 0x0f172a, 0.94)
                         .setStrokeStyle(1.5, 0x334155, 0.9)
-                        .setInteractive({ useHandCursor: true });
+                        .setInteractive({ useHandCursor: true })
+                        .setDepth(42);
                     const title = this.add.text(bx, by - 6, sp.short, {
                         fontSize: this.isPortrait ? '11px' : '10px', fontStyle: 'bold', color: '#64748b'
-                    }).setOrigin(0.5);
+                    }).setOrigin(0.5).setDepth(43);
                     const sub = this.add.text(bx, by + 8, sp.isHeal ? '+50% HP' : 'No Gem', {
                         fontSize: '9px', color: '#475569'
-                    }).setOrigin(0.5);
+                    }).setOrigin(0.5).setDepth(43);
 
                     bg.on('pointerdown', () => this.castMagic(id));
                     this.magicButtons[id] = { bg, title, sub, spell: sp };
@@ -1650,7 +1744,12 @@
                         ui.bg.setFillStyle(sp.bg, 0.98);
                         ui.bg.setStrokeStyle(1.8, sp.color, 1);
                         ui.title.setColor(sp.hex);
-                        ui.sub.setText(this.isPortrait ? `${cost} MP` : `${cost} MP [${sp.key}]`);
+                        const aoeTag = (!sp.isHeal && level >= 3);
+                        ui.sub.setText(
+                            this.isPortrait
+                                ? (aoeTag ? `ALL · ${cost} MP` : `${cost} MP`)
+                                : (aoeTag ? `ALL ${cost}MP [${sp.key}]` : `${cost} MP [${sp.key}]`)
+                        );
                         ui.sub.setColor('#f8fafc');
                     } else {
                         ui.bg.setFillStyle(0x0f172a, 0.92);
@@ -1669,18 +1768,19 @@
             drawPotionBar() {
                 // Health Potion button placed right above the Magic Spell buttons alongside Mana Potion
                 const hx = this.isPortrait ? 332 : 418;
-                const hy = this.isPortrait ? 344 : 436;
+                const hy = this.isPortrait ? 340 : 433;
                 const hw = this.isPortrait ? 186 : 152;
-                const hh = this.isPortrait ? 22  : 24;
+                const hh = this.isPortrait ? 20  : 22;
 
                 this.potionBtnBg = this.add.rectangle(hx, hy, hw, hh, 0x431407, 0.95)
                     .setStrokeStyle(1.4, 0xf97316, 0.95)
-                    .setInteractive({ useHandCursor: true });
+                    .setInteractive({ useHandCursor: true })
+                    .setDepth(42);
                 this.potionBtnLabel = this.add.text(hx, hy, this.isPortrait ? 'HP Pot (5)  +25% HP' : 'HP Pot (5) [H]', {
                     fontSize: this.isPortrait ? '10.5px' : '11px',
                     fontStyle: 'bold',
                     color: '#ffedd5'
-                }).setOrigin(0.5);
+                }).setOrigin(0.5).setDepth(43);
 
                 this.potionBtnBg.on('pointerover', () => this.potionBtnBg.setFillStyle(0x7c2d12, 0.95));
                 this.potionBtnBg.on('pointerout',  () => this.potionBtnBg.setFillStyle(0x431407, 0.95));
@@ -1688,22 +1788,84 @@
 
                 // Mana Potion button right next to Health Potion
                 const mx = this.isPortrait ? 332 : 580;
-                const my = this.isPortrait ? 370 : 436;
+                const my = this.isPortrait ? 363 : 433;
                 const mw = this.isPortrait ? 186 : 158;
-                const mh = this.isPortrait ? 22  : 24;
+                const mh = this.isPortrait ? 20  : 22;
 
                 this.manaPotBtnBg = this.add.rectangle(mx, my, mw, mh, 0x172554, 0.95)
                     .setStrokeStyle(1.4, 0x3b82f6, 0.95)
-                    .setInteractive({ useHandCursor: true });
+                    .setInteractive({ useHandCursor: true })
+                    .setDepth(42);
                 this.manaPotBtnLabel = this.add.text(mx, my, this.isPortrait ? 'Mana Pot (0)  Full MP' : 'Mana Pot (0) [M]', {
                     fontSize: this.isPortrait ? '10.5px' : '11px',
                     fontStyle: 'bold',
                     color: '#bfdbfe'
-                }).setOrigin(0.5);
+                }).setOrigin(0.5).setDepth(43);
 
                 this.manaPotBtnBg.on('pointerover', () => this.manaPotBtnBg.setFillStyle(0x1d4ed8, 0.95));
                 this.manaPotBtnBg.on('pointerout',  () => this.manaPotBtnBg.setFillStyle(0x172554, 0.95));
                 this.manaPotBtnBg.on('pointerdown', () => this.useManaPotion());
+            }
+
+            drawSpecialBar() {
+                const sx = this.isPortrait ? 225 : 501;
+                const sy = this.isPortrait ? 390 : 496;
+                const sw = this.isPortrait ? 434 : 317;
+                const sh = 22;
+                this.specialBarInnerW = sw - 4;
+
+                this.specialBtnBg = this.add.rectangle(sx, sy, sw, sh, 0x0f172a, 0.96)
+                    .setStrokeStyle(1.5, 0x475569, 0.95)
+                    .setInteractive({ useHandCursor: true })
+                    .setDepth(42);
+                this.specialBarFill = this.add.rectangle(sx - (sw / 2 - 2), sy, 0, sh - 4, 0xd97706, 0.92)
+                    .setOrigin(0, 0.5)
+                    .setDepth(43);
+                this.specialBtnLabel = this.add.text(sx, sy, 'Special Attack: 0%', {
+                    fontSize: this.isPortrait ? '10.5px' : '11px',
+                    fontStyle: 'bold',
+                    color: '#cbd5e1',
+                    stroke: '#020617',
+                    strokeThickness: 2.5
+                }).setOrigin(0.5).setDepth(44);
+
+                this.specialBtnBg.on('pointerdown', () => this.useSpecialAttack());
+            }
+
+            addSpecialCharge(amount) {
+                const prev = this.S.specialCharge;
+                if (prev >= 100) return;
+                this.S.specialCharge = Math.min(100, prev + amount);
+                this.updateSpecialBarUI();
+                if (prev < 100 && this.S.specialCharge >= 100 && this.matt) {
+                    this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH - 10, 'SPECIAL READY!', '#fde047', '17px');
+                    this.spawnParticleBurst(this.mattBaseX, this.mattBaseY - this.L.mattH * 0.5, {
+                        speedMin: 40, speedMax: 115, scaleStart: 0.45, lifespan: 460, tint: [0xfbbf24, 0xfef08a, 0x38bdf8], count: 14
+                    });
+                }
+            }
+
+            updateSpecialBarUI() {
+                const charge = Math.max(0, Math.min(100, Number(this.S.specialCharge) || 0));
+                const pct = Math.floor(charge);
+                const ready = charge >= 100;
+                if (this.specialBarFill) {
+                    this.specialBarFill.width = Math.max(0, this.specialBarInnerW * (charge / 100));
+                    this.specialBarFill.fillColor = ready ? 0xf59e0b : 0xb45309;
+                }
+                if (this.specialBtnBg) {
+                    this.specialBtnBg.setFillStyle(ready ? 0x451a03 : 0x0f172a, 0.98);
+                    this.specialBtnBg.setStrokeStyle(ready ? 2 : 1.4, ready ? 0xfde047 : 0x475569, 1);
+                }
+                if (this.specialBtnLabel) {
+                    if (ready) {
+                        this.specialBtnLabel.setText(this.isPortrait ? '★ HEROIC SLASH READY! (Tap) ★' : '★ HEROIC SLASH READY! [Space] ★');
+                        this.specialBtnLabel.setColor('#fef9c3');
+                    } else {
+                        this.specialBtnLabel.setText(this.isPortrait ? `Special Attack: ${pct}%` : `Special Attack: ${pct}% [Space]`);
+                        this.specialBtnLabel.setColor('#e2e8f0');
+                    }
+                }
             }
 
             toggleAutoAttack() {
@@ -1862,6 +2024,7 @@
                 this.matt.setOrigin(0.5, 1);
                 const scale = this.L.mattH / this.matt.height;
                 this.matt.setScale(scale);
+                this.rebuildHeroSprite();
 
                 this.tweens.add({
                     targets: this.matt,
@@ -1910,6 +2073,276 @@
                     .setStrokeStyle(1, 0x334155, 1);
                 this.mattCdFill = this.add.rectangle(this.mattBaseX - (barW / 2 - 2), cdY, barW - 4, 3, 0x7dd3fc, 1)
                     .setOrigin(0, 0.5);
+            }
+
+            rebuildHeroSprite() {
+                if (!this.matt || !this.textures.exists('matt')) return;
+                const srcImg = this.textures.get('matt').getSourceImage();
+                if (!srcImg || !srcImg.width || !srcImg.height) return;
+
+                const w = srcImg.width;
+                const h = srcImg.height;
+                let tex;
+                if (this.textures.exists('mattEquipped')) {
+                    tex = this.textures.get('mattEquipped');
+                } else {
+                    tex = this.textures.createCanvas('mattEquipped', w, h);
+                }
+                const ctx = tex.getContext();
+                ctx.clearRect(0, 0, w, h);
+                ctx.drawImage(srcImg, 0, 0);
+
+                const eq = this.S.equipment;
+                const hexToRgb = (colorInt) => [
+                    (colorInt >> 16) & 255,
+                    (colorInt >> 8) & 255,
+                    colorInt & 255
+                ];
+
+                const shirtRgb    = eq.shirt    ? hexToRgb(eq.shirt.tier.color)    : null;
+                const pantsRgb    = eq.pants    ? hexToRgb(eq.pants.tier.color)    : null;
+                const bootsRgb    = eq.footwear ? hexToRgb(eq.footwear.tier.color) : null;
+                const weaponRgb   = eq.weapon   ? hexToRgb(eq.weapon.tier.color)   : null;
+
+                // Recolor equipped tunic (shirt), pants, boots (footwear), and sword (weapon) directly on sprite pixels
+                if (shirtRgb || pantsRgb || bootsRgb || weaponRgb) {
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const d = imgData.data;
+
+                    const tintPixel = (i, rgb, lum, minL, maxL, sheen = false) => {
+                        const t = Math.max(0, Math.min(1, (lum - minL) / (maxL - minL)));
+                        const shade = 0.48 + t * 0.62;
+                        let nr = rgb[0] * shade;
+                        let ng = rgb[1] * shade;
+                        let nb = rgb[2] * shade;
+                        if (sheen && t > 0.72) {
+                            const k = (t - 0.72) / 0.28 * 0.42;
+                            nr += (255 - nr) * k;
+                            ng += (255 - ng) * k;
+                            nb += (255 - nb) * k;
+                        }
+                        d[i]     = Math.max(0, Math.min(255, Math.round(nr)));
+                        d[i + 1] = Math.max(0, Math.min(255, Math.round(ng)));
+                        d[i + 2] = Math.max(0, Math.min(255, Math.round(nb)));
+                    };
+
+                    for (let y = 0; y < h; y++) {
+                        for (let x = 0; x < w; x++) {
+                            const i = (y * w + x) * 4;
+                            if (d[i + 3] < 160) continue;
+                            const r = d[i], g = d[i + 1], b = d[i + 2];
+                            // Preserve crisp dark cartoon outlines
+                            if (r < 42 && g < 42 && b < 42) continue;
+
+                            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+                            // Shirt: green tunic pixels (y 182..324, x 72..228)
+                            if (shirtRgb && y >= 182 && y <= 324 && x >= 72 && x <= 228 && g > r + 22 && g > b + 22) {
+                                tintPixel(i, shirtRgb, lum, 0.28, 0.62, false);
+                                continue;
+                            }
+
+                            // Weapon: neutral silver/gray sword blade & crossguard (x >= 200, y 100..256)
+                            if (weaponRgb && x >= 200 && y >= 100 && y <= 256) {
+                                const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                                if (sat <= 34 && r >= 105 && b >= 105) {
+                                    tintPixel(i, weaponRgb, lum, 0.42, 0.96, true);
+                                    continue;
+                                }
+                            }
+
+                            // Pants: dark charcoal-teal leg pixels (y 304..360, x 68..228), excluding blue cloak & brown boots
+                            if (pantsRgb && y >= 304 && y <= 360 && x >= 68 && x <= 228) {
+                                const isBlueCloak = (b > r + 18 && b > g + 8);
+                                const isBrownBoot = (r > b + 16 && r > g + 6);
+                                const isGreenTunic = (g > r + 20 && g > b + 20);
+                                if (!isBlueCloak && !isBrownBoot && !isGreenTunic && (r + g + b) >= 65) {
+                                    tintPixel(i, pantsRgb, lum, 0.10, 0.28, false);
+                                    continue;
+                                }
+                            }
+
+                            // Footwear: warm brown boot pixels strictly below y >= 342
+                            if (bootsRgb && y >= 342 && r > b + 18 && r > g + 6) {
+                                tintPixel(i, bootsRgb, lum, 0.18, 0.44, false);
+                            }
+                        }
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                }
+
+                const drawGemDiamond = (gx, gy, radius, gem) => {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(gx, gy - radius);
+                    ctx.lineTo(gx + radius * 0.85, gy);
+                    ctx.lineTo(gx, gy + radius);
+                    ctx.lineTo(gx - radius * 0.85, gy);
+                    ctx.closePath();
+                    ctx.fillStyle = gem.element.hex;
+                    ctx.fill();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                    ctx.beginPath();
+                    ctx.arc(gx - radius * 0.2, gy - radius * 0.25, radius * 0.22, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                };
+
+                // Helmet overlay (Head slot): cartoon knight helm sitting cleanly above brow/eyes
+                if (eq.head) {
+                    const hex = eq.head.tier.hex;
+                    const rank = eq.head.tier.rank;
+                    ctx.save();
+                    // Plume / crest for Rare+ helmets
+                    if (rank >= 2) {
+                        ctx.beginPath();
+                        ctx.moveTo(156, 36);
+                        ctx.quadraticCurveTo(132, 4, 96, 22);
+                        ctx.quadraticCurveTo(118, 42, 146, 52);
+                        ctx.closePath();
+                        ctx.fillStyle = hex;
+                        ctx.fill();
+                        ctx.lineWidth = 5;
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.stroke();
+                    }
+                    // Main rounded knight helmet dome
+                    ctx.beginPath();
+                    ctx.moveTo(92, 92);
+                    ctx.quadraticCurveTo(96, 16, 168, 16);
+                    ctx.quadraticCurveTo(234, 18, 232, 86);
+                    ctx.quadraticCurveTo(175, 72, 128, 96);
+                    ctx.quadraticCurveTo(106, 108, 92, 92);
+                    ctx.closePath();
+                    ctx.fillStyle = hex;
+                    ctx.fill();
+                    ctx.lineWidth = 6;
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.stroke();
+
+                    // Glossy highlight arc on helmet dome
+                    ctx.beginPath();
+                    ctx.moveTo(126, 42);
+                    ctx.quadraticCurveTo(164, 28, 200, 42);
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = 'round';
+                    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+                    ctx.stroke();
+
+                    // Brow band & center nose-guard accent
+                    ctx.beginPath();
+                    ctx.moveTo(96, 88);
+                    ctx.quadraticCurveTo(164, 68, 228, 82);
+                    ctx.lineWidth = 7;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(174, 72);
+                    ctx.lineTo(182, 94);
+                    ctx.lineTo(166, 94);
+                    ctx.closePath();
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fill();
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Shield overlay (Shield slot): cartoon kite shield mounted on left/hip side
+                if (eq.shield) {
+                    const hex = eq.shield.tier.hex;
+                    const sx = 104, sy = 266;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(sx - 34, sy - 42);
+                    ctx.quadraticCurveTo(sx, sy - 50, sx + 34, sy - 42);
+                    ctx.lineTo(sx + 30, sy + 4);
+                    ctx.quadraticCurveTo(sx + 20, sy + 34, sx, sy + 48);
+                    ctx.quadraticCurveTo(sx - 20, sy + 34, sx - 30, sy + 4);
+                    ctx.closePath();
+                    ctx.fillStyle = hex;
+                    ctx.fill();
+                    ctx.lineWidth = 6;
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.stroke();
+
+                    // Inner metallic shield rim & highlight
+                    ctx.beginPath();
+                    ctx.moveTo(sx - 23, sy - 32);
+                    ctx.quadraticCurveTo(sx, sy - 38, sx + 23, sy - 32);
+                    ctx.lineTo(sx + 20, sy + 1);
+                    ctx.quadraticCurveTo(sx + 13, sy + 24, sx, sy + 35);
+                    ctx.quadraticCurveTo(sx - 13, sy + 24, sx - 20, sy + 1);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(15,23,42,0.22)';
+                    ctx.fill();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+                    ctx.stroke();
+
+                    // Socketed Shield gems displayed right on the shield face!
+                    const shGems = (eq.shield.gems || []).filter(Boolean);
+                    if (shGems.length === 1) {
+                        drawGemDiamond(sx, sy - 2, 11, shGems[0]);
+                    } else if (shGems.length >= 2) {
+                        drawGemDiamond(sx, sy - 14, 9.5, shGems[0]);
+                        drawGemDiamond(sx, sy + 12, 9.5, shGems[1]);
+                    } else {
+                        // Simple center boss emblem
+                        ctx.beginPath();
+                        ctx.arc(sx, sy - 2, 8, 0, Math.PI * 2);
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.fill();
+                        ctx.lineWidth = 3;
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // Weapon socketed gem dots on sword hilt/crossguard
+                if (eq.weapon) {
+                    const wGems = (eq.weapon.gems || []).filter(Boolean);
+                    if (wGems.length >= 1) drawGemDiamond(256, 192, 8.5, wGems[0]);
+                    if (wGems.length >= 2) drawGemDiamond(270, 204, 8.5, wGems[1]);
+                }
+
+                // Ring overlay (Ring slot): bright rarity-colored ring + star sparkle on sword hand
+                if (eq.ring) {
+                    const hex = eq.ring.tier.hex;
+                    const rx = 244, ry = 216;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 10, 0, Math.PI * 2);
+                    ctx.fillStyle = hex;
+                    ctx.fill();
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.stroke();
+
+                    const rGems = (eq.ring.gems || []).filter(Boolean);
+                    const glintColor = rGems.length > 0 ? rGems[0].element.hex : '#ffffff';
+                    ctx.fillStyle = glintColor;
+                    ctx.beginPath();
+                    ctx.moveTo(rx, ry - 15);
+                    ctx.lineTo(rx + 3.5, ry - 3.5);
+                    ctx.lineTo(rx + 15, ry);
+                    ctx.lineTo(rx + 3.5, ry + 3.5);
+                    ctx.lineTo(rx, ry + 15);
+                    ctx.lineTo(rx - 3.5, ry + 3.5);
+                    ctx.lineTo(rx - 15, ry);
+                    ctx.lineTo(rx - 3.5, ry - 3.5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                tex.refresh();
+                this.matt.setTexture('mattEquipped');
             }
 
             createCompanionSugar() {
@@ -1971,12 +2404,12 @@
                 const logBg = this.add.graphics();
                 if (this.isPortrait) {
                     logBg.fillStyle(0x091326, 0.92);
-                    logBg.fillRoundedRect(8, 470, 434, 36, 8);
+                    logBg.fillRoundedRect(8, 476, 434, 31, 8);
                     logBg.lineStyle(1, 0x334155, 0.9);
-                    logBg.strokeRoundedRect(8, 470, 434, 36, 8);
+                    logBg.strokeRoundedRect(8, 476, 434, 31, 8);
 
-                    this.logText = this.add.text(18, 488, 'Tap monsters to attack! Equip gems to unlock magic spells.', {
-                        fontSize: '11.5px',
+                    this.logText = this.add.text(18, 491, 'Tap monsters to attack! Equip gems to unlock magic spells.', {
+                        fontSize: '10.5px',
                         color: '#cbd5e1',
                         wordWrap: { width: 414 }
                     }).setOrigin(0, 0.5);
@@ -2252,6 +2685,7 @@
                 }
 
                 this.updateMagicBarUI();
+                this.updateSpecialBarUI();
                 saveGameProgress();
             }
 
@@ -2368,6 +2802,8 @@
                 });
 
                 this.slotCountText.setText(this.isPortrait ? `${filledCount}/7` : `${filledCount} / 7 Slots`);
+                this.rebuildHeroSprite();
+                saveGameProgress();
             }
 
             getAliveEnemies() {
@@ -2409,43 +2845,60 @@
             getFormationSlots(count) {
                 if (this.isPortrait) {
                     if (count === 1) {
-                        return [{ x: 342, y: 326, scaleMult: 1.0, barW: 132, depth: 12 }];
+                        return [{ x: 342, y: 312, scaleMult: 0.96, barW: 132, depth: 12 }];
                     }
                     if (count === 2) {
                         return [
-                            { x: 278, y: 332, scaleMult: 0.78, barW: 94, depth: 14 },
-                            { x: 386, y: 312, scaleMult: 0.78, barW: 98, depth: 10 }
+                            { x: 278, y: 314, scaleMult: 0.76, barW: 94, depth: 14 },
+                            { x: 386, y: 298, scaleMult: 0.76, barW: 98, depth: 10 }
                         ];
                     }
                     return [
-                        { x: 258, y: 334, scaleMult: 0.66, barW: 84, depth: 16 },
-                        { x: 334, y: 294, scaleMult: 0.66, barW: 96, depth: 10 },
-                        { x: 402, y: 330, scaleMult: 0.66, barW: 84, depth: 14 }
+                        { x: 258, y: 315, scaleMult: 0.65, barW: 84, depth: 16 },
+                        { x: 334, y: 282, scaleMult: 0.65, barW: 96, depth: 10 },
+                        { x: 402, y: 312, scaleMult: 0.65, barW: 84, depth: 14 }
                     ];
                 }
                 if (count === 1) {
-                    return [{ x: 535, y: 432, scaleMult: 1.0, barW: 150, depth: 12 }];
+                    return [{ x: 535, y: 404, scaleMult: 1.0, barW: 150, depth: 12 }];
                 }
                 if (count === 2) {
                     return [
-                        { x: 438, y: 438, scaleMult: 0.88, barW: 122, depth: 14 },
-                        { x: 586, y: 416, scaleMult: 0.88, barW: 126, depth: 10 }
+                        { x: 438, y: 406, scaleMult: 0.86, barW: 122, depth: 14 },
+                        { x: 586, y: 388, scaleMult: 0.86, barW: 126, depth: 10 }
                     ];
                 }
                 return [
-                    { x: 396, y: 442, scaleMult: 0.78, barW: 104, depth: 16 },
-                    { x: 512, y: 398, scaleMult: 0.78, barW: 114, depth: 10 },
-                    { x: 614, y: 438, scaleMult: 0.78, barW: 104, depth: 14 }
+                    { x: 396, y: 407, scaleMult: 0.76, barW: 104, depth: 16 },
+                    { x: 512, y: 372, scaleMult: 0.76, barW: 114, depth: 10 },
+                    { x: 614, y: 404, scaleMult: 0.76, barW: 104, depth: 14 }
                 ];
             }
 
-            rollRegularMonsterData() {
-                let pool = [MONSTERS[0]];
-                if (this.S.kills >= 1) pool.push(MONSTERS[1]);
-                if (this.S.kills >= 3) pool.push(MONSTERS[2]);
-                return this.S.kills < MONSTERS.length
-                    ? MONSTERS[this.S.kills]
-                    : Phaser.Utils.Array.GetRandom(pool);
+            rollRegularMonsterData(excludeKey = null) {
+                const progress = Math.max(this.S.kills, (this.S.level - 1) * 4);
+                let pool = MONSTERS.filter(m => progress >= (m.unlockKills || 0));
+                if (!pool.length) pool = [MONSTERS[0]];
+                if (this.S.kills < 3 && this.S.level === 1 && !excludeKey) {
+                    return MONSTERS[this.S.kills];
+                }
+                if (excludeKey && pool.length > 1) {
+                    const filtered = pool.filter(m => m.key !== excludeKey);
+                    if (filtered.length) pool = filtered;
+                }
+                return Phaser.Utils.Array.GetRandom(pool);
+            }
+
+            pickBossMonsterData() {
+                if (this.S.bossesDefeated < BOSS_MONSTERS.length) {
+                    const picked = BOSS_MONSTERS[this.S.bossesDefeated];
+                    this.lastBossKey = picked.key;
+                    return picked;
+                }
+                const pool = BOSS_MONSTERS.filter(b => b.key !== this.lastBossKey);
+                const picked = Phaser.Utils.Array.GetRandom(pool.length ? pool : BOSS_MONSTERS);
+                this.lastBossKey = picked.key;
+                return picked;
             }
 
             spawnMonster() {
@@ -2454,16 +2907,20 @@
 
                 const isBossFight = this.S.kills >= this.S.nextBossAt;
                 const encounterList = [];
+                let bossData = null;
 
                 if (isBossFight) {
+                    bossData = this.pickBossMonsterData();
                     if (this.S.level >= 10) {
                         // Level 10+: Boss ALWAYS has 2 extra enemies (flanking the Boss in center)
-                        encounterList.push(this.rollRegularMonsterData(), BOSS_MONSTER, this.rollRegularMonsterData());
+                        const escort1 = this.rollRegularMonsterData();
+                        const escort2 = this.rollRegularMonsterData(escort1.key);
+                        encounterList.push(escort1, bossData, escort2);
                     } else if (this.S.level >= 5) {
                         // Level 5-9: Boss has 1 extra enemy guarding in front
-                        encounterList.push(this.rollRegularMonsterData(), BOSS_MONSTER);
+                        encounterList.push(this.rollRegularMonsterData(), bossData);
                     } else {
-                        encounterList.push(BOSS_MONSTER);
+                        encounterList.push(bossData);
                     }
                 } else {
                     let count = 1;
@@ -2472,8 +2929,14 @@
                         const r = Math.random();
                         count = r < 0.25 ? 1 : (r < 0.70 ? 2 : 3);
                     }
+                    let prevKey = count === 1 ? this.lastSoloMonsterKey : null;
                     for (let i = 0; i < count; i++) {
-                        encounterList.push(this.rollRegularMonsterData());
+                        const rolled = this.rollRegularMonsterData(prevKey);
+                        encounterList.push(rolled);
+                        prevKey = rolled.key;
+                    }
+                    if (count === 1 && encounterList[0]) {
+                        this.lastSoloMonsterKey = encounterList[0].key;
                     }
                 }
 
@@ -2506,14 +2969,14 @@
                     const ey = slot.y + Math.round(data.groundOffset * slot.scaleMult);
                     const barW = slot.barW;
 
-                    const shadowW = Math.round((this.isPortrait ? 92 : 122) * slot.scaleMult * (isBoss ? 1.25 : data.key === 'orc' ? 1.12 : 0.95));
+                    const shadowW = Math.round((this.isPortrait ? 92 : 122) * slot.scaleMult * (isBoss ? 1.25 : data.displayHeight >= 195 ? 1.12 : 0.95));
                     const shadow = this.add.ellipse(ex, ey, shadowW, Math.round(18 * slot.scaleMult), 0x000000, 0.5)
                         .setDepth(slot.depth - 2);
 
                     let bossAura = null;
                     if (isBoss) {
-                        bossAura = this.add.ellipse(ex, ey - 2, Math.round((this.isPortrait ? 128 : 168) * slot.scaleMult), Math.round(24 * slot.scaleMult), 0xa855f7, 0.35)
-                            .setStrokeStyle(2.5, 0xef4444, 0.9)
+                        bossAura = this.add.ellipse(ex, ey - 2, Math.round((this.isPortrait ? 128 : 168) * slot.scaleMult), Math.round(24 * slot.scaleMult), data.auraColor || 0xa855f7, 0.35)
+                            .setStrokeStyle(2.5, data.auraStroke || 0xef4444, 0.9)
                             .setDepth(slot.depth - 1);
                         this.tweens.add({
                             targets: bossAura,
@@ -2542,19 +3005,24 @@
                         ease: 'Sine.easeInOut'
                     });
 
+                    const rawBarY = ey - displayH - (this.isPortrait ? 24 : 30);
+                    const barY = Math.max(this.isPortrait ? 142 : 154, rawBarY);
+
+                    // Clamp enemy click zone strictly above the HP & Mana Potion buttons
+                    const maxHitBottom = this.isPortrait ? 326 : 418;
+                    const hitTop = Math.min(barY - 6, ey - displayH - 6);
+                    const hitBottom = Math.min(maxHitBottom, ey + 6);
+                    const hitH = Math.max(64, hitBottom - hitTop);
+                    const hitCenterY = hitTop + hitH / 2;
                     const hitW = encounterList.length === 1
                         ? (this.isPortrait ? 195 : 215)
                         : Math.max(76, Math.round((this.isPortrait ? 86 : 118) * slot.scaleMult + 20));
-                    const hitH = Math.max(110, displayH + 28);
-                    const hitZone = this.add.rectangle(ex, ey - displayH * 0.5, hitW, hitH, 0x000000, 0)
+                    const hitZone = this.add.rectangle(ex, hitCenterY, hitW, hitH, 0x000000, 0)
                         .setInteractive({ useHandCursor: true })
                         .setDepth(slot.depth + 20);
-
-                    const rawBarY = ey - displayH - (this.isPortrait ? 24 : 30);
-                    const barY = Math.max(this.isPortrait ? 142 : 154, rawBarY);
                     const compact = encounterList.length > 1;
                     const shortName = compact
-                        ? (isBoss ? 'BOSS' : data.name.split(' ').pop())
+                        ? (isBoss ? 'BOSS' : (data.short || data.name.split(' ').pop()))
                         : (isBoss ? `[BOSS] ${data.name}` : data.name);
                     const displayName = compact
                         ? `${shortName} (${atk})`
@@ -2638,11 +3106,12 @@
                 if (isBossFight) {
                     const addCount = encounterList.length - 1;
                     const bossObj = this.enemies.find(e => e.isBoss);
+                    const bData = bossData || (bossObj ? bossObj.data : BOSS_MONSTERS[0]);
                     const escortTxt = addCount === 1 ? ' + 1 escort' : (addCount >= 2 ? ` + ${addCount} escorts` : '');
                     this.logText.setColor('#f87171');
-                    this.logText.setText(`BOSS FIGHT! ${BOSS_MONSTER.name}${escortTxt} (Boss ATK ${bossObj ? bossObj.atk : BOSS_MONSTER.baseAtk}) — Tap any foe to target & strike!`);
+                    this.logText.setText(`BOSS FIGHT! ${bData.name}${escortTxt} (Boss ATK ${bossObj ? bossObj.atk : bData.baseAtk}) — Tap any foe to target & strike!`);
                 } else if (encounterList.length > 1) {
-                    const names = encounterList.map(m => m.name.split(' ').pop()).join(', ');
+                    const names = encounterList.map(m => m.short || m.name.split(' ').pop()).join(', ');
                     this.logText.setColor('#fde68a');
                     this.logText.setText(`${encounterList.length} enemies appeared (${names}) — Tap any enemy to target & strike!`);
                 } else {
@@ -2669,6 +3138,7 @@
                 this.waitingForPlayerEngage = false;
                 this.mattAttackElapsed = 0;
                 if (this.mattCdFill) this.mattCdFill.width = 0;
+                this.addSpecialCharge(2.5);
                 // Basic strikes recover +0.5 MP (1 MP every 2 hits)
                 if (this.S.mattMp < this.S.mattMaxMp) {
                     this.mpRegenBuffer += 0.5;
@@ -2779,7 +3249,7 @@
 
             castMagic(elemId) {
                 if (this.S.isDead || this.modalContainer) return;
-                const { sp, power: elemPower, damage: baseSpellDmg, healAmount, cost: mpCost, freezeMs } = this.getSpellStats(elemId);
+                const { sp, power: elemPower, damage: baseSpellDmg, level: spellLevel, healAmount, cost: mpCost, freezeMs } = this.getSpellStats(elemId);
 
                 if (this.S.isPaused && !sp.isHeal) {
                     this.logText.setColor('#fde68a');
@@ -2878,95 +3348,234 @@
                 this.S.mattMp -= mpCost;
                 this.mattAttackElapsed = 0;
                 if (this.mattCdFill) this.mattCdFill.width = 0;
+                this.addSpecialCharge(2.0);
                 this.updateStatsDisplay();
-
-                const ex = target.sprite.x;
-                const ey = target.sprite.y - target.displayH * 0.55;
 
                 this.playHeroLunge(this.isPortrait ? 20 : 28, 100);
 
-                let dmg = baseSpellDmg;
-                if (elemId === 'fire') {
-                    // Blazing Fireball projectile + explosion
-                    const orb = this.add.circle(this.mattBaseX + 36, this.mattBaseY - this.L.mattH * 0.55, 14, 0xf97316, 1)
-                        .setStrokeStyle(3, 0xfef08a, 1).setDepth(55);
-                    this.tweens.add({
-                        targets: orb,
-                        x: ex, y: ey, scale: 1.5, duration: 150, ease: 'Quad.easeIn',
-                        onComplete: () => {
-                            orb.destroy();
-                            this.spawnParticleBurst(ex, ey, {
-                                speedMin: 65, speedMax: 165, scaleStart: 0.65, lifespan: 440, tint: [0xf97316, 0xef4444, 0xfef08a], count: 20
+                // Spells at Level 3 or higher hit ALL alive enemies!
+                const isAoE = spellLevel >= 3;
+                const targets = isAoE ? this.getAliveEnemies() : [target];
+                const defeated = [];
+                let critCount = 0;
+                let totalDmgDealt = 0;
+
+                for (const t of targets) {
+                    const ex = t.sprite.x;
+                    const ey = t.sprite.y - t.displayH * 0.55;
+                    const isCrit = Math.random() < (sp.critChance || 0.30);
+                    let dmg = isCrit ? baseSpellDmg * 2 : baseSpellDmg;
+                    if (isCrit) critCount++;
+
+                    if (elemId === 'fire') {
+                        const orb = this.add.circle(this.mattBaseX + 36, this.mattBaseY - this.L.mattH * 0.55, isCrit ? 18 : 14, 0xf97316, 1)
+                            .setStrokeStyle(3, 0xfef08a, 1).setDepth(55);
+                        this.tweens.add({
+                            targets: orb,
+                            x: ex, y: ey, scale: isCrit ? 1.85 : 1.5, duration: 150, ease: 'Quad.easeIn',
+                            onComplete: () => {
+                                orb.destroy();
+                                this.spawnParticleBurst(ex, ey, {
+                                    speedMin: 65, speedMax: isCrit ? 210 : 165, scaleStart: isCrit ? 0.8 : 0.65, lifespan: 460, tint: [0xf97316, 0xef4444, 0xfef08a], count: isCrit ? 28 : 20
+                                });
+                            }
+                        });
+                        this.spawnFloatingText(
+                            ex, ey - 32,
+                            isCrit ? `-${dmg} FIREBALL CRIT!!` : `-${dmg} FIREBALL!`,
+                            '#f97316',
+                            targets.length > 1 ? (isCrit ? '19px' : '17px') : (isCrit ? '22px' : '20px')
+                        );
+                    } else if (elemId === 'freeze') {
+                        t.freezeTimer = freezeMs;
+                        t.chillTimer = freezeMs + 2000;
+
+                        const ring = this.add.circle(ex, ey, 16, 0x38bdf8, isCrit ? 0.5 : 0.35)
+                            .setStrokeStyle(isCrit ? 5.5 : 4, 0xe0f2fe, 0.95).setDepth(55);
+                        this.tweens.add({
+                            targets: ring,
+                            scale: isCrit ? 4.0 : 3.4, alpha: 0, duration: 360, ease: 'Cubic.easeOut',
+                            onComplete: () => ring.destroy()
+                        });
+                        this.spawnParticleBurst(ex, ey, {
+                            speedMin: 45, speedMax: isCrit ? 170 : 130, scaleStart: isCrit ? 0.7 : 0.55, lifespan: 480, tint: [0x38bdf8, 0x7dd3fc, 0xffffff], count: isCrit ? 26 : 18
+                        });
+
+                        const sec = (freezeMs / 1000).toFixed(1);
+                        this.spawnFloatingText(
+                            ex, ey - 32,
+                            isCrit ? `-${dmg} FROST CRIT!!` : `-${dmg} FROST!`,
+                            '#38bdf8',
+                            targets.length > 1 ? (isCrit ? '19px' : '17px') : (isCrit ? '22px' : '20px')
+                        );
+                        this.spawnFloatingText(ex, ey - 56, `FROZEN ${sec}s!`, '#e0f2fe', '14px');
+                    } else if (elemId === 'lightning') {
+                        const bolts = this.add.graphics().setDepth(55);
+                        bolts.lineStyle(isCrit ? 4.5 : 3, 0xfacc15, 1);
+                        for (let b = -1; b <= 1; b++) {
+                            const bx = ex + b * 22;
+                            bolts.beginPath();
+                            bolts.moveTo(bx + Phaser.Math.Between(-10, 10), ey - 140);
+                            bolts.lineTo(bx - 12, ey - 80);
+                            bolts.lineTo(bx + 12, ey - 35);
+                            bolts.lineTo(ex, ey + 10);
+                            bolts.strokePath();
+                        }
+                        this.tweens.add({
+                            targets: bolts,
+                            alpha: 0, duration: 280,
+                            onComplete: () => bolts.destroy()
+                        });
+                        this.spawnFloatingText(ex, ey - 36, isCrit ? `-${dmg} THUNDER CRIT!!` : `-${dmg} THUNDER!`, '#facc15', targets.length > 1 ? (isCrit ? '19px' : '17px') : (isCrit ? '22px' : '20px'));
+                    }
+
+                    totalDmgDealt += dmg;
+                    t.hp = Math.max(0, t.hp - dmg);
+                    if (t.sprite && t.sprite.active) {
+                        t.sprite.setTint(elemId === 'freeze' ? 0x7dd3fc : sp.color);
+                        if (elemId !== 'freeze') {
+                            this.time.delayedCall(120, () => {
+                                if (t.sprite && t.sprite.active && t.freezeTimer <= 0) t.sprite.clearTint();
                             });
                         }
-                    });
-                    this.spawnFloatingText(ex, ey - 32, `-${dmg} FIREBALL!`, '#f97316', '21px');
-                    this.logText.setColor('#fb923c');
-                    this.logText.setText(`${this.S.heroName} cast Fireball (-${mpCost} MP) on ${target.data.name} for ${dmg} Fire damage!`);
-                } else if (elemId === 'freeze') {
-                    target.freezeTimer = freezeMs;
-                    target.chillTimer = freezeMs + 2000;
-
-                    const ring = this.add.circle(ex, ey, 16, 0x38bdf8, 0.35)
-                        .setStrokeStyle(4, 0xe0f2fe, 0.95).setDepth(55);
-                    this.tweens.add({
-                        targets: ring,
-                        scale: 3.4, alpha: 0, duration: 360, ease: 'Cubic.easeOut',
-                        onComplete: () => ring.destroy()
-                    });
-                    this.spawnParticleBurst(ex, ey, {
-                        speedMin: 45, speedMax: 130, scaleStart: 0.55, lifespan: 480, tint: [0x38bdf8, 0x7dd3fc, 0xffffff], count: 18
-                    });
-
-                    const sec = (freezeMs / 1000).toFixed(1);
-                    this.spawnFloatingText(ex, ey - 32, `-${dmg} FROST!`, '#38bdf8', '20px');
-                    this.spawnFloatingText(ex, ey - 58, `FROZEN ${sec}s!`, '#e0f2fe', '15px');
-                    this.logText.setColor('#38bdf8');
-                    this.logText.setText(`${this.S.heroName} cast Frost Nova (-${mpCost} MP) for ${dmg} Ice dmg — froze ${target.data.name} for ${sec}s!`);
-                } else if (elemId === 'lightning') {
-                    const isCrit = Math.random() < 0.45;
-                    if (isCrit) dmg *= 2;
-
-                    const bolts = this.add.graphics().setDepth(55);
-                    bolts.lineStyle(isCrit ? 4.5 : 3, 0xfacc15, 1);
-                    for (let b = -1; b <= 1; b++) {
-                        const bx = ex + b * 22;
-                        bolts.beginPath();
-                        bolts.moveTo(bx + Phaser.Math.Between(-10, 10), ey - 140);
-                        bolts.lineTo(bx - 12, ey - 80);
-                        bolts.lineTo(bx + 12, ey - 35);
-                        bolts.lineTo(ex, ey + 10);
-                        bolts.strokePath();
-                    }
-                    this.tweens.add({
-                        targets: bolts,
-                        alpha: 0, duration: 280,
-                        onComplete: () => bolts.destroy()
-                    });
-                    this.spawnFloatingText(ex, ey - 36, isCrit ? `-${dmg} THUNDER CRIT!!` : `-${dmg} THUNDER!`, '#facc15', isCrit ? '22px' : '20px');
-                    this.logText.setColor('#facc15');
-                    this.logText.setText(`${this.S.heroName} cast Thunder (-${mpCost} MP)${isCrit ? ' CRIT' : ''} on ${target.data.name} for ${dmg} Lightning damage!`);
-                }
-
-                target.hp = Math.max(0, target.hp - dmg);
-                if (target.sprite && target.sprite.active) {
-                    target.sprite.setTint(elemId === 'freeze' ? 0x7dd3fc : sp.color);
-                    if (elemId !== 'freeze') {
-                        this.time.delayedCall(120, () => {
-                            if (target.sprite && target.sprite.active && target.freezeTimer <= 0) target.sprite.clearTint();
+                        this.tweens.add({
+                            targets: t.sprite,
+                            x: t.baseX + 12,
+                            duration: 65, yoyo: true, ease: 'Quad.easeOut'
                         });
                     }
-                    this.tweens.add({
-                        targets: target.sprite,
-                        x: target.baseX + 12,
-                        duration: 65, yoyo: true, ease: 'Quad.easeOut'
-                    });
+
+                    this.updateEnemyHpBar(t);
+                    if (t.hp <= 0) defeated.push(t);
                 }
 
-                this.updateEnemyHpBar(target);
+                // Combat log summary
+                const critNote = critCount > 0 ? (targets.length > 1 ? ` (${critCount} CRIT${critCount > 1 ? 'S' : ''}!)` : ' CRIT') : '';
+                if (elemId === 'fire') {
+                    this.logText.setColor('#fb923c');
+                    this.logText.setText(
+                        targets.length > 1
+                            ? `${this.S.heroName} cast Fireball Lv.${spellLevel} (-${mpCost} MP), blasting ALL ${targets.length} enemies for ${totalDmgDealt} total Fire dmg${critNote}!`
+                            : `${this.S.heroName} cast Fireball Lv.${spellLevel} (-${mpCost} MP)${critNote} on ${target.data.name} for ${totalDmgDealt} Fire damage!`
+                    );
+                } else if (elemId === 'freeze') {
+                    const sec = (freezeMs / 1000).toFixed(1);
+                    this.logText.setColor('#38bdf8');
+                    this.logText.setText(
+                        targets.length > 1
+                            ? `${this.S.heroName} cast Frost Nova Lv.${spellLevel} (-${mpCost} MP) for ${totalDmgDealt} total Ice dmg${critNote} — froze ALL ${targets.length} enemies for ${sec}s!`
+                            : `${this.S.heroName} cast Frost Nova Lv.${spellLevel} (-${mpCost} MP)${critNote} for ${totalDmgDealt} Ice dmg — froze ${target.data.name} for ${sec}s!`
+                    );
+                } else if (elemId === 'lightning') {
+                    this.logText.setColor('#facc15');
+                    this.logText.setText(
+                        targets.length > 1
+                            ? `${this.S.heroName} cast Thunder Lv.${spellLevel} (-${mpCost} MP), striking ALL ${targets.length} enemies for ${totalDmgDealt} total Lightning dmg${critNote}!`
+                            : `${this.S.heroName} cast Thunder Lv.${spellLevel} (-${mpCost} MP)${critNote} on ${target.data.name} for ${totalDmgDealt} Lightning damage!`
+                    );
+                }
 
-                if (target.hp <= 0) {
-                    this.handleMonsterDefeated(target);
+                for (let i = 0; i < defeated.length; i++) {
+                    this.handleMonsterDefeated(defeated[i], i < defeated.length - 1);
+                }
+            }
+
+            useSpecialAttack() {
+                if (this.S.isDead || this.modalContainer) return;
+                if (this.S.isPaused) {
+                    this.logText.setColor('#fde68a');
+                    this.logText.setText('Attacks are paused! Tap Resume to unleash Heroic Slash.');
+                    return;
+                }
+                if (this.S.specialCharge < 100) {
+                    this.logText.setColor('#fcd34d');
+                    this.logText.setText(`Special Attack is charging (${Math.floor(this.S.specialCharge)}% / 100%)!`);
+                    return;
+                }
+                const targets = this.getAliveEnemies();
+                if (targets.length === 0) {
+                    this.logText.setColor('#94a3b8');
+                    this.logText.setText('No enemies to unleash Heroic Slash on right now!');
+                    return;
+                }
+
+                // Consume full Special gauge & grant Heroic Surge (+15% Max MP)
+                this.S.specialCharge = 0;
+                this.waitingForPlayerEngage = false;
+                const mpSurge = Math.max(2, Math.round(this.S.mattMaxMp * 0.15));
+                const actualMpGain = Math.min(mpSurge, this.S.mattMaxMp - this.S.mattMp);
+                this.S.mattMp += actualMpGain;
+                this.updateStatsDisplay();
+
+                this.playHeroLunge(this.isPortrait ? 42 : 60, 120);
+                this.cameras.main.shake(170, 0.007);
+
+                // Golden shockwave radiating from the hero
+                const aura = this.add.circle(this.mattBaseX + 12, this.mattBaseY - this.L.mattH * 0.5, 18, 0xfbbf24, 0.38)
+                    .setStrokeStyle(4, 0xfef08a, 0.98).setDepth(55);
+                this.tweens.add({
+                    targets: aura,
+                    scale: 4.2, alpha: 0, duration: 400, ease: 'Cubic.easeOut',
+                    onComplete: () => aura.destroy()
+                });
+
+                const specialDmg = Math.max(8, Math.round(this.S.mattAtk * 3.2 + this.S.totalMagic * 1.4));
+                const defeated = [];
+
+                for (const t of targets) {
+                    const ex = t.sprite.x;
+                    const ey = t.sprite.y - t.displayH * 0.55;
+
+                    // Triple golden-cyan crescent slashes
+                    const g = this.add.graphics().setDepth(56);
+                    g.lineStyle(5, 0xfde047, 1);
+                    g.beginPath();
+                    g.arc(ex - 8, ey, 38, Phaser.Math.DegToRad(-65), Phaser.Math.DegToRad(80));
+                    g.strokePath();
+                    g.lineStyle(3.5, 0x38bdf8, 0.95);
+                    g.beginPath();
+                    g.arc(ex + 10, ey - 6, 32, Phaser.Math.DegToRad(115), Phaser.Math.DegToRad(260));
+                    g.strokePath();
+                    this.tweens.add({
+                        targets: g,
+                        alpha: 0, scaleX: 1.35, scaleY: 1.35, duration: 280,
+                        onComplete: () => g.destroy()
+                    });
+
+                    this.spawnParticleBurst(ex, ey, {
+                        speedMin: 70, speedMax: 210, scaleStart: 0.72, lifespan: 520, tint: [0xfbbf24, 0xfef08a, 0x38bdf8, 0xffffff], count: 24
+                    });
+                    this.spawnFloatingText(ex, ey - 36, `-${specialDmg} HEROIC SLASH!!`, '#fde047', targets.length > 1 ? '19px' : '22px');
+
+                    // Stagger enemies slightly (push back their attack bar by 0.8s)
+                    t.attackElapsed = Math.max(0, t.attackElapsed - 800);
+                    t.hp = Math.max(0, t.hp - specialDmg);
+
+                    if (t.sprite && t.sprite.active) {
+                        t.sprite.setTintFill(0xfef08a);
+                        this.time.delayedCall(140, () => {
+                            if (t.sprite && t.sprite.active && t.freezeTimer <= 0) t.sprite.clearTint();
+                        });
+                        this.tweens.add({
+                            targets: t.sprite,
+                            x: t.baseX + 18,
+                            duration: 85, yoyo: true, ease: 'Quad.easeOut'
+                        });
+                    }
+                    this.updateEnemyHpBar(t);
+                    if (t.hp <= 0) defeated.push(t);
+                }
+
+                const mpNote = actualMpGain > 0 ? ` (+${actualMpGain} MP surge!)` : '';
+                this.logText.setColor('#fde047');
+                this.logText.setText(
+                    targets.length > 1
+                        ? `${this.S.heroName} unleashed HEROIC SLASH on ALL ${targets.length} enemies for ${specialDmg} damage each!${mpNote}`
+                        : `${this.S.heroName} unleashed HEROIC SLASH on ${targets[0].data.name} for ${specialDmg} massive damage!${mpNote}`
+                );
+
+                for (let i = 0; i < defeated.length; i++) {
+                    this.handleMonsterDefeated(defeated[i], i < defeated.length - 1);
                 }
             }
 
@@ -2999,12 +3608,14 @@
                             ease: 'Cubic.easeOut'
                         });
                         this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH + 6, 'DODGED!', '#38bdf8', '20px');
+                        this.addSpecialCharge(1.75);
                         this.logText.setColor('#38bdf8');
                         this.logText.setText(`${this.S.heroName} dodged ${enemy.data.name}'s attack! (${this.S.dodgeChance}% dodge)`);
                         return;
                     }
 
                     this.S.mattHp = Math.max(0, this.S.mattHp - dmg);
+                    this.addSpecialCharge(1.75);
                     this.updateStatsDisplay();
 
                     this.matt.setTint(0xff6b6b);
@@ -3076,7 +3687,7 @@
                 this.targetEnemy = null;
             }
 
-            handleMonsterDefeated(enemy) {
+            handleMonsterDefeated(enemy, deferWaveClear = false) {
                 const dropX = this.isPortrait ? 315 : enemy.baseX;
                 const dropY = this.L.dropY;
                 const defeatedName = enemy.data.name;
@@ -3120,6 +3731,8 @@
 
                     this.pendingDrops.push({ drop: rollAnyDrop(tierBoost), sourceName: defeatedName });
                 }
+
+                if (deferWaveClear) return;
 
                 // If more enemies remain in this encounter, shift target and keep fighting!
                 const remaining = this.getAliveEnemies();
