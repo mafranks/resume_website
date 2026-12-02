@@ -383,104 +383,171 @@
         };
         const SPELL_ORDER = ['fire', 'freeze', 'lightning', 'heal'];
 
+        const HP_POTION_TIERS = [
+            { id: 'hp25',  pct: 0.25, label: '25%',  name: 'Health Potion',     short: 'HP 25%',  price: 35,  color: 0xf97316, fill: 0xea580c, hex: '#fb923c', textHex: '#ffedd5', bg: 0x431407, hoverBg: 0x7c2d12 },
+            { id: 'hp50',  pct: 0.50, label: '50%',  name: 'Greater HP Potion', short: 'HP 50%',  price: 80,  color: 0xef4444, fill: 0xdc2626, hex: '#f87171', textHex: '#fee2e2', bg: 0x450a0a, hoverBg: 0x7f1d1d },
+            { id: 'hp100', pct: 1.00, label: '100%', name: 'Full HP Elixir',    short: 'HP 100%', price: 180, color: 0xf43f5e, fill: 0xe11d48, hex: '#fda4af', textHex: '#ffe4e6', bg: 0x4c0519, hoverBg: 0x881337 }
+        ];
+        const HP_POTION_MAP = Object.fromEntries(HP_POTION_TIERS.map(t => [t.id, t]));
+
+        function getHpPotionTier(id) {
+            return HP_POTION_MAP[id] || HP_POTION_TIERS[0];
+        }
+
+        function addHpPotion(state, potionId = 'hp25', amount = 1) {
+            const tier = getHpPotionTier(potionId);
+            if (!state.hpPotions) state.hpPotions = { hp25: state.potions || 0, hp50: 0, hp100: 0 };
+            if (!state.hpPotionsUnlocked) state.hpPotionsUnlocked = { hp25: true, hp50: false, hp100: false };
+            const wasUnlocked = !!state.hpPotionsUnlocked[tier.id];
+            state.hpPotions[tier.id] = Math.max(0, (state.hpPotions[tier.id] || 0) + amount);
+            if (amount > 0) state.hpPotionsUnlocked[tier.id] = true;
+            state.potions = state.hpPotions.hp25;
+            return !wasUnlocked && amount > 0 && tier.id !== 'hp25';
+        }
+
+        function rollHpPotionDrop(tierBoost = 0) {
+            // Higher-tier HP potions drop at progressively lower rates than the 25% version
+            const weights = [65, 26 + tierBoost * 4, 9 + tierBoost * 2.5];
+            const tier = HP_POTION_TIERS[pickWeightedIndex(weights)];
+            return { kind: 'potion', potionId: tier.id, name: tier.name };
+        }
+
+        const MP_POTION_TIERS = [
+            { id: 'mp25',  pct: 0.25, label: '25%',  name: 'Mana Potion',       short: 'MP 25%',  price: 35,  color: 0x3b82f6, fill: 0x2563eb, hex: '#93c5fd', textHex: '#dbeafe', bg: 0x172554, hoverBg: 0x1d4ed8 },
+            { id: 'mp50',  pct: 0.50, label: '50%',  name: 'Greater Mana Pot',  short: 'MP 50%',  price: 80,  color: 0x6366f1, fill: 0x4f46e5, hex: '#a5b4fc', textHex: '#e0e7ff', bg: 0x1e1b4b, hoverBg: 0x312e81 },
+            { id: 'mp100', pct: 1.00, label: '100%', name: 'Full Mana Elixir',  short: 'MP 100%', price: 180, color: 0xa855f7, fill: 0x9333ea, hex: '#d8b4fe', textHex: '#f3e8ff', bg: 0x3b0764, hoverBg: 0x581c87 }
+        ];
+        const MP_POTION_MAP = Object.fromEntries(MP_POTION_TIERS.map(t => [t.id, t]));
+
+        function getMpPotionTier(id) {
+            return MP_POTION_MAP[id] || MP_POTION_TIERS[0];
+        }
+
+        function addMpPotion(state, potionId = 'mp25', amount = 1) {
+            const tier = getMpPotionTier(potionId);
+            if (!state.mpPotions) state.mpPotions = { mp25: 0, mp50: 0, mp100: state.manaPotions || 0 };
+            state.mpPotions[tier.id] = Math.max(0, (state.mpPotions[tier.id] || 0) + amount);
+            state.manaPotions = state.mpPotions.mp25;
+        }
+
         const MONSTERS = [
             {
                 key: 'slime', name: 'Green Slime', short: 'Slime', unlockKills: 0,
+                weak: 'fire', resist: 'freeze',
                 baseHp: 11, baseAtk: 4, baseXp: 10, baseGold: 6, attackIntervalMs: 2100,
                 displayHeight: 142, portraitHeight: 102, groundOffset: 8, tierBoost: 0, bobAmount: 7
             },
             {
                 key: 'goblin', name: 'Sneaky Goblin', short: 'Goblin', unlockKills: 0,
+                weak: 'lightning', resist: 'fire',
                 baseHp: 19, baseAtk: 6, baseXp: 16, baseGold: 11, attackIntervalMs: 1750,
                 displayHeight: 172, portraitHeight: 122, groundOffset: 2, tierBoost: 1, bobAmount: 5
             },
             {
                 key: 'bat', name: 'Cave Bat', short: 'Bat', unlockKills: 0,
+                weak: 'lightning', resist: 'freeze',
                 baseHp: 15, baseAtk: 5, baseXp: 14, baseGold: 9, attackIntervalMs: 1450,
                 displayHeight: 152, portraitHeight: 110, groundOffset: -18, tierBoost: 0, bobAmount: 11
             },
             {
                 key: 'mushroom', name: 'Spore Shroom', short: 'Shroom', unlockKills: 1,
+                weak: 'fire', resist: 'lightning',
                 baseHp: 24, baseAtk: 6, baseXp: 18, baseGold: 12, attackIntervalMs: 2250,
                 displayHeight: 156, portraitHeight: 112, groundOffset: 4, tierBoost: 1, bobAmount: 6
             },
             {
                 key: 'kobold', name: 'Kobold Miner', short: 'Kobold', unlockKills: 2,
+                weak: 'freeze', resist: 'fire',
                 baseHp: 22, baseAtk: 7, baseXp: 20, baseGold: 18, attackIntervalMs: 1850,
                 displayHeight: 168, portraitHeight: 120, groundOffset: 2, tierBoost: 1, bobAmount: 5
             },
             {
                 key: 'skeleton', name: 'Skeleton Warrior', short: 'Skeleton', unlockKills: 3,
+                weak: 'fire', resist: 'freeze',
                 baseHp: 23, baseAtk: 9, baseXp: 23, baseGold: 15, attackIntervalMs: 1750,
                 displayHeight: 186, portraitHeight: 132, groundOffset: 0, tierBoost: 1, bobAmount: 4
             },
             {
                 key: 'wolf', name: 'Dire Wolf', short: 'Wolf', unlockKills: 4,
+                weak: 'fire', resist: 'freeze',
                 baseHp: 25, baseAtk: 9, baseXp: 24, baseGold: 14, attackIntervalMs: 1420,
                 displayHeight: 164, portraitHeight: 118, groundOffset: 4, tierBoost: 1, bobAmount: 5
             },
             {
                 key: 'spider', name: 'Giant Spider', short: 'Spider', unlockKills: 5,
+                weak: 'fire', resist: 'lightning',
                 baseHp: 26, baseAtk: 9, baseXp: 25, baseGold: 16, attackIntervalMs: 1550,
                 displayHeight: 154, portraitHeight: 112, groundOffset: 6, tierBoost: 1, bobAmount: 6
             },
             {
                 key: 'orc', name: 'Orc Brute', short: 'Orc', unlockKills: 6,
+                weak: 'lightning', resist: 'fire',
                 baseHp: 35, baseAtk: 11, baseXp: 32, baseGold: 20, attackIntervalMs: 2200,
                 displayHeight: 204, portraitHeight: 142, groundOffset: -4, tierBoost: 2, bobAmount: 4
             },
             {
                 key: 'bandit', name: 'Shadow Rogue', short: 'Rogue', unlockKills: 7,
+                weak: 'lightning', resist: 'freeze',
                 baseHp: 27, baseAtk: 11, baseXp: 29, baseGold: 24, attackIntervalMs: 1480,
                 displayHeight: 184, portraitHeight: 130, groundOffset: 0, tierBoost: 2, bobAmount: 5
             },
             {
                 key: 'imp', name: 'Fire Imp', short: 'Imp', unlockKills: 8,
+                weak: 'freeze', resist: 'fire',
                 baseHp: 24, baseAtk: 11, baseXp: 28, baseGold: 19, attackIntervalMs: 1600,
                 displayHeight: 162, portraitHeight: 116, groundOffset: -12, tierBoost: 2, bobAmount: 9
             },
             {
                 key: 'ghost', name: 'Phantom Wisp', short: 'Wisp', unlockKills: 9,
+                weak: 'lightning', resist: 'freeze',
                 baseHp: 26, baseAtk: 10, baseXp: 30, baseGold: 20, attackIntervalMs: 1700,
                 displayHeight: 176, portraitHeight: 126, groundOffset: -16, tierBoost: 2, bobAmount: 12
             },
             {
                 key: 'lizardman', name: 'Swamp Lizardman', short: 'Lizard', unlockKills: 10,
+                weak: 'freeze', resist: 'fire',
                 baseHp: 34, baseAtk: 11, baseXp: 33, baseGold: 22, attackIntervalMs: 1900,
                 displayHeight: 192, portraitHeight: 136, groundOffset: -2, tierBoost: 2, bobAmount: 4
             },
             {
                 key: 'mimic', name: 'Treasure Mimic', short: 'Mimic', unlockKills: 11,
+                weak: 'fire', resist: 'lightning',
                 baseHp: 38, baseAtk: 12, baseXp: 36, baseGold: 36, attackIntervalMs: 1950,
                 displayHeight: 164, portraitHeight: 118, groundOffset: 4, tierBoost: 3, bobAmount: 6
             },
             {
                 key: 'yeti', name: 'Frost Yeti', short: 'Yeti', unlockKills: 12,
+                weak: 'fire', resist: 'freeze',
                 baseHp: 42, baseAtk: 12, baseXp: 38, baseGold: 25, attackIntervalMs: 2250,
                 displayHeight: 208, portraitHeight: 146, groundOffset: -4, tierBoost: 2, bobAmount: 4
             },
             {
                 key: 'golem', name: 'Stone Golem', short: 'Golem', unlockKills: 13,
+                weak: 'freeze', resist: 'lightning',
                 baseHp: 46, baseAtk: 13, baseXp: 40, baseGold: 26, attackIntervalMs: 2450,
                 displayHeight: 206, portraitHeight: 144, groundOffset: -4, tierBoost: 3, bobAmount: 3
             },
             {
                 key: 'harpy', name: 'Storm Harpy', short: 'Harpy', unlockKills: 14,
+                weak: 'freeze', resist: 'lightning',
                 baseHp: 31, baseAtk: 13, baseXp: 36, baseGold: 24, attackIntervalMs: 1450,
                 displayHeight: 186, portraitHeight: 132, groundOffset: -14, tierBoost: 2, bobAmount: 10
             },
             {
                 key: 'eyeball', name: 'Abyssal Eye', short: 'Eye', unlockKills: 15,
+                weak: 'freeze', resist: 'lightning',
                 baseHp: 33, baseAtk: 14, baseXp: 40, baseGold: 27, attackIntervalMs: 1750,
                 displayHeight: 174, portraitHeight: 124, groundOffset: -16, tierBoost: 3, bobAmount: 11
             },
             {
                 key: 'sentinel', name: 'Rune Sentinel', short: 'Sentinel', unlockKills: 16,
+                weak: 'lightning', resist: 'fire',
                 baseHp: 40, baseAtk: 13, baseXp: 42, baseGold: 30, attackIntervalMs: 1950,
                 displayHeight: 196, portraitHeight: 138, groundOffset: -10, tierBoost: 3, bobAmount: 8
             },
             {
                 key: 'flame_elem', name: 'Flame Elemental', short: 'Elemental', unlockKills: 18,
+                weak: 'freeze', resist: 'fire',
                 baseHp: 38, baseAtk: 15, baseXp: 45, baseGold: 31, attackIntervalMs: 1680,
                 displayHeight: 196, portraitHeight: 138, groundOffset: -10, tierBoost: 3, bobAmount: 9
             }
@@ -489,43 +556,78 @@
         const BOSS_MONSTERS = [
             {
                 key: 'boss', name: 'Shadow Dragon Knight', isBoss: true,
+                weak: 'lightning', resist: 'fire',
                 baseHp: 148, baseAtk: 19, baseXp: 150, attackIntervalMs: 2050,
                 displayHeight: 224, portraitHeight: 152, groundOffset: -4, tierBoost: 4, bobAmount: 4,
                 auraColor: 0xa855f7, auraStroke: 0xef4444
             },
             {
                 key: 'boss_lich', name: 'Lich Overlord', isBoss: true,
+                weak: 'fire', resist: 'freeze',
                 baseHp: 140, baseAtk: 21, baseXp: 158, attackIntervalMs: 1900,
                 displayHeight: 222, portraitHeight: 150, groundOffset: -6, tierBoost: 4, bobAmount: 7,
                 auraColor: 0x22c55e, auraStroke: 0xa855f7
             },
             {
                 key: 'boss_inferno', name: 'Inferno Titan', isBoss: true,
+                weak: 'freeze', resist: 'fire',
                 baseHp: 164, baseAtk: 22, baseXp: 166, attackIntervalMs: 2200,
                 displayHeight: 228, portraitHeight: 156, groundOffset: -4, tierBoost: 4, bobAmount: 4,
                 auraColor: 0xf97316, auraStroke: 0xef4444
             },
             {
                 key: 'boss_frost', name: 'Glacial Monarch', isBoss: true,
+                weak: 'fire', resist: 'freeze',
                 baseHp: 158, baseAtk: 18, baseXp: 162, attackIntervalMs: 2000,
                 displayHeight: 224, portraitHeight: 152, groundOffset: -4, tierBoost: 4, bobAmount: 5,
                 auraColor: 0x38bdf8, auraStroke: 0x93c5fd
             },
             {
                 key: 'boss_storm', name: 'Storm Colossus', isBoss: true,
+                weak: 'freeze', resist: 'lightning',
                 baseHp: 152, baseAtk: 20, baseXp: 165, attackIntervalMs: 1780,
                 displayHeight: 226, portraitHeight: 154, groundOffset: -4, tierBoost: 4, bobAmount: 5,
                 auraColor: 0xeab308, auraStroke: 0x818cf8
             }
         ];
 
+        function getElementAffinity(monsterData, elemId) {
+            if (!monsterData || !elemId) return { mult: 1, kind: 'neutral' };
+            if (monsterData.weak === elemId) return { mult: 1.5, kind: 'weak' };
+            if (monsterData.resist === elemId) return { mult: 0.5, kind: 'resist' };
+            return { mult: 1, kind: 'neutral' };
+        }
+
+        const ENEMY_RARITY_TIERS = [
+            { rank: 0, name: 'Common',    short: '',         hex: '#f8fafc', color: 0xe2e8f0, rgb: [226, 232, 240], hpMult: 1.00, atkMult: 1.00, rewardMult: 1.00, tierBonus: 0, scaleMult: 1.00, tintMix: 0.00, glowBlur: 0,  stars: '' },
+            { rank: 1, name: 'Uncommon',  short: 'Uncommon', hex: '#4ade80', color: 0x22c55e, rgb: [34, 197, 94],   hpMult: 1.22, atkMult: 1.12, rewardMult: 1.30, tierBonus: 1, scaleMult: 1.04, tintMix: 0.22, glowBlur: 7,  stars: '' },
+            { rank: 2, name: 'Rare',      short: 'Rare',     hex: '#60a5fa', color: 0x3b82f6, rgb: [59, 130, 246],  hpMult: 1.48, atkMult: 1.26, rewardMult: 1.65, tierBonus: 2, scaleMult: 1.08, tintMix: 0.27, glowBlur: 9,  stars: '★' },
+            { rank: 3, name: 'Epic',      short: 'Epic',     hex: '#c084fc', color: 0xa855f7, rgb: [168, 85, 247],  hpMult: 1.80, atkMult: 1.42, rewardMult: 2.15, tierBonus: 3, scaleMult: 1.11, tintMix: 0.31, glowBlur: 11, stars: '★★' },
+            { rank: 4, name: 'Legendary', short: 'Legend',   hex: '#fbbf24', color: 0xfbbf24, rgb: [251, 191, 36],  hpMult: 2.20, atkMult: 1.62, rewardMult: 2.85, tierBonus: 4, scaleMult: 1.14, tintMix: 0.34, glowBlur: 13, stars: '★★★' },
+            { rank: 5, name: 'Mythic',    short: 'Mythic',   hex: '#f87171', color: 0xef4444, rgb: [239, 68, 68],   hpMult: 2.70, atkMult: 1.85, rewardMult: 3.80, tierBonus: 5, scaleMult: 1.17, tintMix: 0.37, glowBlur: 15, stars: '✦✦✦' }
+        ];
+
+        function rollEnemyRarity(heroLevel = 1, isBoss = false) {
+            const lv = Math.max(1, Math.floor(Number(heroLevel) || 1)) + (isBoss ? 3 : 0);
+            if (lv < 4) return ENEMY_RARITY_TIERS[0];
+            const weights = [
+                Math.max(isBoss && lv >= 8 ? 0 : 4, 100 - (lv - 1) * 7),                                  // Common
+                Math.max(8, 52 - Math.max(0, lv - 10) * 3),                                               // Uncommon (Lv.4+)
+                lv >= 7  ? Math.max(12, Math.min(44, (lv - 5) * 7) - Math.max(0, lv - 18) * 2) : 0,       // Rare (Lv.7+)
+                lv >= 12 ? Math.max(12, Math.min(38, (lv - 10) * 5.5) - Math.max(0, lv - 28) * 1.5) : 0,  // Epic (Lv.12+)
+                lv >= 18 ? Math.min(32, (lv - 16) * 3.8) : 0,                                             // Legendary (Lv.18+)
+                lv >= 26 ? Math.min(24, (lv - 24) * 2.5) : 0                                              // Mythic (Lv.26+)
+            ];
+            return ENEMY_RARITY_TIERS[pickWeightedIndex(weights)];
+        }
+
         function getXpForLevel(lv) {
             return Math.round(25 * Math.pow(lv, 1.65));
         }
 
         function getBuyPrice(item) {
-            if (item.kind === 'potion') return 35;
-            if (item.kind === 'manaPotion') return 100;
+            if (item.kind === 'potion') return getHpPotionTier(item.potionId).price;
+            if (item.kind === 'manaPotion') return getMpPotionTier(item.potionId).price;
             return Math.max(10, Math.round(getSellValue(item) * 2.5));
         }
 
@@ -552,6 +654,60 @@
             return ITEM_TIERS[pickWeightedIndex(weights)];
         }
 
+        function getTierForLevel(level) {
+            const lv = Math.max(1, Math.min(100, Math.floor(Number(level) || 1)));
+            return ITEM_TIERS.find(t => lv >= t.minLv && lv <= t.maxLv) || ITEM_TIERS[ITEM_TIERS.length - 1];
+        }
+
+        function computeEquipmentStats(itemType, level, tier) {
+            const spec = ITEM_TYPES[itemType];
+            if (!spec) return { atk: 0, def: 0, hp: 0, dodge: 0 };
+            const resolvedTier = tier || getTierForLevel(level);
+            const power = (level * 0.08 + 1.0) * resolvedTier.mult;
+            const footwearDodgeByRank = [2, 4, 7, 11, 16, 22];
+            return {
+                atk:   spec.atk > 0 ? Math.max(1, Math.round(power * spec.atk)) : 0,
+                def:   spec.def > 0 ? Math.max(1, Math.round(power * spec.def * 0.6)) : 0,
+                hp:    spec.hp  > 0 ? Math.max(2, Math.round(power * spec.hp * 1.9)) : 0,
+                dodge: itemType === 'footwear' ? footwearDodgeByRank[resolvedTier.rank] : 0
+            };
+        }
+
+        function getEquipmentUpgradeCost(item) {
+            if (!item || item.kind !== 'equipment' || item.level >= 100) return 0;
+            const nextLv = item.level + 1;
+            const nextTier = getTierForLevel(nextLv);
+            const isTierUp = nextTier.rank > item.tier.rank;
+            const base = Math.round(12 + item.level * (item.tier.rank + 1) * 2.2 + item.tier.sellBase * 0.45);
+            return isTierUp ? Math.round(base * 1.65) : base;
+        }
+
+        function getEquipmentNextLevelPreview(item) {
+            if (!item || item.kind !== 'equipment' || item.level >= 100) return null;
+            const nextLevel = item.level + 1;
+            const nextTier = getTierForLevel(nextLevel);
+            const computed = computeEquipmentStats(item.itemType, nextLevel, nextTier);
+            const atk   = Math.max(item.atk, computed.atk);
+            const def   = Math.max(item.def, computed.def);
+            const hp    = Math.max(item.hp, computed.hp);
+            const dodge = Math.max(item.dodge, computed.dodge);
+            const promoted = nextTier.rank > item.tier.rank;
+            const spec = ITEM_TYPES[item.itemType];
+            const gainsSocket = !!(promoted && nextTier.rank >= 3 && spec && spec.socketable && (item.gemSlots || 0) < 2);
+            const nextTierObj = ITEM_TIERS[item.tier.rank + 1] || null;
+            const levelsToNextTier = nextTierObj ? Math.max(0, nextTierObj.minLv - item.level) : 0;
+            return {
+                nextLevel,
+                nextTier,
+                promoted,
+                gainsSocket,
+                cost: getEquipmentUpgradeCost(item),
+                atk, def, hp, dodge,
+                nextTierObj,
+                levelsToNextTier
+            };
+        }
+
         function buildEquipmentFromParams({ tier, customLv = null, itemType = null, forcedSockets = 0 }) {
             const typeKeys = Object.keys(ITEM_TYPES);
             let chosenType = itemType;
@@ -563,15 +719,12 @@
             let level;
             if (customLv !== null && !Number.isNaN(customLv)) {
                 level = Math.max(1, Math.min(100, customLv));
-                resolvedTier = ITEM_TIERS.find(t => level >= t.minLv && level <= t.maxLv) || ITEM_TIERS[0];
+                resolvedTier = getTierForLevel(level);
             } else {
                 const levelSpan = resolvedTier.maxLv - resolvedTier.minLv;
                 level = resolvedTier.minLv + Math.floor(Math.pow(Math.random(), 1.65) * (levelSpan + 1));
             }
-            const power = (level * 0.08 + 1.0) * resolvedTier.mult;
-            const atk = spec.atk > 0 ? Math.max(1, Math.round(power * spec.atk)) : 0;
-            const def = spec.def > 0 ? Math.max(1, Math.round(power * spec.def * 0.6)) : 0;
-            const hp  = spec.hp  > 0 ? Math.max(2, Math.round(power * spec.hp * 1.9)) : 0;
+            const { atk, def, hp, dodge } = computeEquipmentStats(chosenType, level, resolvedTier);
 
             let gemSlots = 0;
             if (spec.socketable) {
@@ -585,8 +738,6 @@
 
             const prefix = Phaser.Utils.Array.GetRandom(ITEM_PREFIXES);
             const noun = Phaser.Utils.Array.GetRandom(spec.nouns);
-            const footwearDodgeByRank = [2, 4, 7, 11, 16, 22];
-            const dodge = chosenType === 'footwear' ? footwearDodgeByRank[resolvedTier.rank] : 0;
 
             return {
                 kind: 'equipment',
@@ -679,7 +830,12 @@
                 sugarStorage: [],
                 gemPouch: [],
                 potions: 5,
+                hpPotions: { hp25: 5, hp50: 0, hp100: 0 },
+                hpPotionsUnlocked: { hp25: true, hp50: false, hp100: false },
+                selectedHpPotion: 'hp25',
                 manaPotions: 0,
+                mpPotions: { mp25: 0, mp50: 0, mp100: 0 },
+                selectedMpPotion: 'mp25',
                 gold: 0,
                 kills: 0,
                 bossesDefeated: 0,
@@ -817,8 +973,25 @@
                 equipment,
                 sugarStorage: Array.isArray(state.sugarStorage) ? state.sugarStorage.map(serializeItem).filter(Boolean) : [],
                 gemPouch: Array.isArray(state.gemPouch) ? state.gemPouch.map(serializeGem).filter(Boolean) : [],
-                potions: Math.max(0, Math.floor(Number(state.potions) || 0)),
-                manaPotions: Math.max(0, Math.floor(Number(state.manaPotions) || 0)),
+                potions: Math.max(0, Math.floor(Number((state.hpPotions && state.hpPotions.hp25) ?? state.potions) || 0)),
+                hpPotions: {
+                    hp25: Math.max(0, Math.floor(Number((state.hpPotions && state.hpPotions.hp25) ?? state.potions) || 0)),
+                    hp50: Math.max(0, Math.floor(Number(state.hpPotions && state.hpPotions.hp50) || 0)),
+                    hp100: Math.max(0, Math.floor(Number(state.hpPotions && state.hpPotions.hp100) || 0))
+                },
+                hpPotionsUnlocked: {
+                    hp25: true,
+                    hp50: !!(state.hpPotionsUnlocked && state.hpPotionsUnlocked.hp50),
+                    hp100: !!(state.hpPotionsUnlocked && state.hpPotionsUnlocked.hp100)
+                },
+                selectedHpPotion: HP_POTION_MAP[state.selectedHpPotion] ? state.selectedHpPotion : 'hp25',
+                manaPotions: Math.max(0, Math.floor(Number((state.mpPotions && state.mpPotions.mp25) ?? state.manaPotions) || 0)),
+                mpPotions: {
+                    mp25: Math.max(0, Math.floor(Number((state.mpPotions && state.mpPotions.mp25) ?? 0) || 0)),
+                    mp50: Math.max(0, Math.floor(Number(state.mpPotions && state.mpPotions.mp50) || 0)),
+                    mp100: Math.max(0, Math.floor(Number(state.mpPotions && state.mpPotions.mp100) || 0))
+                },
+                selectedMpPotion: MP_POTION_MAP[state.selectedMpPotion] ? state.selectedMpPotion : 'mp25',
                 gold: Math.max(0, Math.floor(Number(state.gold) || 0)),
                 kills: Math.max(0, Math.floor(Number(state.kills) || 0)),
                 bossesDefeated: Math.max(0, Math.floor(Number(state.bossesDefeated) || 0)),
@@ -861,8 +1034,33 @@
             }
             state.sugarStorage = Array.isArray(data.sugarStorage) ? data.sugarStorage.map(deserializeItem).filter(Boolean) : [];
             state.gemPouch = Array.isArray(data.gemPouch) ? data.gemPouch.map(deserializeGem).filter(Boolean) : [];
-            state.potions = Math.max(0, Math.floor(Number(data.potions) || 0));
-            state.manaPotions = Math.max(0, Math.floor(Number(data.manaPotions) || 0));
+            const rawHp = (data.hpPotions && typeof data.hpPotions === 'object') ? data.hpPotions : {};
+            state.hpPotions = {
+                hp25: Math.max(0, Math.floor(Number(rawHp.hp25 ?? data.potions) || 0)),
+                hp50: Math.max(0, Math.floor(Number(rawHp.hp50) || 0)),
+                hp100: Math.max(0, Math.floor(Number(rawHp.hp100) || 0))
+            };
+            state.potions = state.hpPotions.hp25;
+            const rawUnl = (data.hpPotionsUnlocked && typeof data.hpPotionsUnlocked === 'object') ? data.hpPotionsUnlocked : {};
+            state.hpPotionsUnlocked = {
+                hp25: true,
+                hp50: !!(rawUnl.hp50 || state.hpPotions.hp50 > 0),
+                hp100: !!(rawUnl.hp100 || state.hpPotions.hp100 > 0)
+            };
+            state.selectedHpPotion = (HP_POTION_MAP[data.selectedHpPotion] && state.hpPotionsUnlocked[data.selectedHpPotion])
+                ? data.selectedHpPotion
+                : 'hp25';
+            const hasNewMp = !!(data.mpPotions && typeof data.mpPotions === 'object');
+            const rawMp = hasNewMp ? data.mpPotions : {};
+            const legacyMp = Math.max(0, Math.floor(Number(data.manaPotions) || 0));
+            state.mpPotions = {
+                mp25: Math.max(0, Math.floor(Number(rawMp.mp25) || 0)),
+                mp50: Math.max(0, Math.floor(Number(rawMp.mp50) || 0)),
+                mp100: Math.max(0, Math.floor(Number(hasNewMp ? rawMp.mp100 : legacyMp) || 0))
+            };
+            state.manaPotions = state.mpPotions.mp25;
+            const defaultMpSel = (!hasNewMp && state.mpPotions.mp100 > 0) ? 'mp100' : 'mp25';
+            state.selectedMpPotion = MP_POTION_MAP[data.selectedMpPotion] ? data.selectedMpPotion : defaultMpSel;
             state.gold = Math.max(0, Math.floor(Number(data.gold) || 0));
             state.kills = Math.max(0, Math.floor(Number(data.kills) || 0));
             state.bossesDefeated = Math.max(0, Math.floor(Number(data.bossesDefeated) || 0));
@@ -1029,7 +1227,7 @@
 
         function rollAnyDrop(tierBoost = 0) {
             const r = Math.random();
-            if (r < 0.18) return { kind: 'potion', name: 'Health Potion' };
+            if (r < 0.18) return rollHpPotionDrop(tierBoost);
             if (r < 0.40) return rollGem(tierBoost);
             return rollEquipment(tierBoost);
         }
@@ -1109,7 +1307,6 @@
                 this.lastDropY = this.L.dropY;
                 this.enemies = [];
                 this.targetEnemy = null;
-                this.nextEnemyId = 1;
 
                 this.createProceduralTextures();
                 this.drawArenaBackdrop();
@@ -1277,6 +1474,7 @@
             }
 
             createModalShell({ width, height, borderColor, bgColor = 0x091326, depth = 110, backdropAlpha = 0.84, showClose = true, closeW = 64, closeH = 28 }) {
+                this.closePotionPickers();
                 this.closeModal();
                 const c = this.add.container(0, 0).setDepth(depth);
                 this.modalContainer = c;
@@ -1765,46 +1963,208 @@
                 }
             }
 
+            getPotionMeta(kind) {
+                if (kind === 'mp') {
+                    return {
+                        tiers: MP_POTION_TIERS,
+                        getTier: getMpPotionTier,
+                        defaultId: 'mp25',
+                        countsKey: 'mpPotions',
+                        unlockedKey: null,
+                        selectedKey: 'selectedMpPotion',
+                        hotkey: '[M]',
+                        statLabel: 'MP',
+                        fullLabel: 'Mana Potion',
+                        shopKey: 'shopSelectedMpPotion',
+                        dropKind: 'manaPotion',
+                        addFn: addMpPotion
+                    };
+                }
+                return {
+                    tiers: HP_POTION_TIERS,
+                    getTier: getHpPotionTier,
+                    defaultId: 'hp25',
+                    countsKey: 'hpPotions',
+                    unlockedKey: 'hpPotionsUnlocked',
+                    selectedKey: 'selectedHpPotion',
+                    hotkey: '[H]',
+                    statLabel: 'HP',
+                    fullLabel: 'Health Potion',
+                    shopKey: 'shopSelectedHpPotion',
+                    dropKind: 'potion',
+                    addFn: addHpPotion
+                };
+            }
+
             drawPotionBar() {
-                // Health Potion button placed right above the Magic Spell buttons alongside Mana Potion
-                const hx = this.isPortrait ? 332 : 418;
-                const hy = this.isPortrait ? 340 : 433;
-                const hw = this.isPortrait ? 186 : 152;
-                const hh = this.isPortrait ? 20  : 22;
+                this.potionBarUI = {};
+                const swW = 24;
+                const specs = [
+                    {
+                        kind: 'hp',
+                        x: this.isPortrait ? 332 : 418,
+                        y: this.isPortrait ? 340 : 433,
+                        w: this.isPortrait ? 186 : 152,
+                        h: this.isPortrait ? 20  : 22,
+                        onDrink: () => this.usePotion()
+                    },
+                    {
+                        kind: 'mp',
+                        x: this.isPortrait ? 332 : 580,
+                        y: this.isPortrait ? 363 : 433,
+                        w: this.isPortrait ? 186 : 158,
+                        h: this.isPortrait ? 20  : 22,
+                        onDrink: () => this.useManaPotion()
+                    }
+                ];
 
-                this.potionBtnBg = this.add.rectangle(hx, hy, hw, hh, 0x431407, 0.95)
-                    .setStrokeStyle(1.4, 0xf97316, 0.95)
-                    .setInteractive({ useHandCursor: true })
-                    .setDepth(42);
-                this.potionBtnLabel = this.add.text(hx, hy, this.isPortrait ? 'HP Pot (5)  +25% HP' : 'HP Pot (5) [H]', {
-                    fontSize: this.isPortrait ? '10.5px' : '11px',
-                    fontStyle: 'bold',
-                    color: '#ffedd5'
-                }).setOrigin(0.5).setDepth(43);
+                for (const s of specs) {
+                    const meta = this.getPotionMeta(s.kind);
+                    const defTier = meta.tiers[0];
 
-                this.potionBtnBg.on('pointerover', () => this.potionBtnBg.setFillStyle(0x7c2d12, 0.95));
-                this.potionBtnBg.on('pointerout',  () => this.potionBtnBg.setFillStyle(0x431407, 0.95));
-                this.potionBtnBg.on('pointerdown', () => this.usePotion());
+                    const btnBg = this.add.rectangle(s.x, s.y, s.w, s.h, defTier.bg, 0.95)
+                        .setStrokeStyle(1.4, defTier.color, 0.95)
+                        .setInteractive({ useHandCursor: true })
+                        .setDepth(42);
+                    const btnLabel = this.add.text(s.x, s.y, `${defTier.short} (0) ${meta.hotkey}`, {
+                        fontSize: this.isPortrait ? '10.5px' : '11px',
+                        fontStyle: 'bold',
+                        color: defTier.textHex
+                    }).setOrigin(0.5).setDepth(43);
 
-                // Mana Potion button right next to Health Potion
-                const mx = this.isPortrait ? 332 : 580;
-                const my = this.isPortrait ? 363 : 433;
-                const mw = this.isPortrait ? 186 : 158;
-                const mh = this.isPortrait ? 20  : 22;
+                    btnBg.on('pointerover', () => btnBg.setFillStyle(meta.getTier(this.S[meta.selectedKey]).hoverBg, 0.95));
+                    btnBg.on('pointerout',  () => btnBg.setFillStyle(meta.getTier(this.S[meta.selectedKey]).bg, 0.95));
+                    btnBg.on('pointerdown', s.onDrink);
 
-                this.manaPotBtnBg = this.add.rectangle(mx, my, mw, mh, 0x172554, 0.95)
-                    .setStrokeStyle(1.4, 0x3b82f6, 0.95)
-                    .setInteractive({ useHandCursor: true })
-                    .setDepth(42);
-                this.manaPotBtnLabel = this.add.text(mx, my, this.isPortrait ? 'Mana Pot (0)  Full MP' : 'Mana Pot (0) [M]', {
-                    fontSize: this.isPortrait ? '10.5px' : '11px',
-                    fontStyle: 'bold',
-                    color: '#bfdbfe'
-                }).setOrigin(0.5).setDepth(43);
+                    const swX = s.x + s.w / 2 - swW / 2;
+                    const switchBg = this.add.rectangle(swX, s.y, swW, s.h, 0x1e293b, 0.96)
+                        .setStrokeStyle(1.4, defTier.color, 0.95)
+                        .setInteractive({ useHandCursor: true })
+                        .setDepth(42)
+                        .setVisible(false);
+                    const switchLabel = this.add.text(swX, s.y, '▲', {
+                        fontSize: '10px', fontStyle: 'bold', color: '#fde68a'
+                    }).setOrigin(0.5).setDepth(43).setVisible(false);
 
-                this.manaPotBtnBg.on('pointerover', () => this.manaPotBtnBg.setFillStyle(0x1d4ed8, 0.95));
-                this.manaPotBtnBg.on('pointerout',  () => this.manaPotBtnBg.setFillStyle(0x172554, 0.95));
-                this.manaPotBtnBg.on('pointerdown', () => this.useManaPotion());
+                    switchBg.on('pointerover', () => switchBg.setFillStyle(0x334155, 0.98));
+                    switchBg.on('pointerout',  () => switchBg.setFillStyle(0x1e293b, 0.96));
+                    switchBg.on('pointerdown', () => this.togglePotionPicker(s.kind));
+
+                    this.potionBarUI[s.kind] = { geo: s, btnBg, btnLabel, switchBg, switchLabel, picker: null };
+                    this.updatePotionBarUI(s.kind);
+                }
+            }
+
+            getUnlockedPotionTiers(kind) {
+                const meta = this.getPotionMeta(kind);
+                if (!meta.unlockedKey) return meta.tiers;
+                const unl = this.S[meta.unlockedKey] || {};
+                const counts = this.S[meta.countsKey] || {};
+                return meta.tiers.filter(t => t.id === meta.defaultId || unl[t.id] || (counts[t.id] > 0));
+            }
+
+            updatePotionBarUI(kind) {
+                const ui = this.potionBarUI && this.potionBarUI[kind];
+                if (!ui) return;
+                const meta = this.getPotionMeta(kind);
+                const unlocked = this.getUnlockedPotionTiers(kind);
+                const hasHigher = unlocked.length > 1;
+                if (!unlocked.some(t => t.id === this.S[meta.selectedKey])) {
+                    this.S[meta.selectedKey] = meta.defaultId;
+                }
+                const tier = meta.getTier(this.S[meta.selectedKey]);
+                const count = (this.S[meta.countsKey] && this.S[meta.countsKey][tier.id]) || 0;
+                const { x, y, w, h } = ui.geo;
+
+                const swW = 24;
+                const mainW = hasHigher ? (w - swW - 2) : w;
+                const mainX = hasHigher ? (x - (swW + 2) / 2) : x;
+
+                ui.btnBg.setPosition(mainX, y).setSize(mainW, h);
+                if (ui.btnBg.input && ui.btnBg.input.hitArea) {
+                    ui.btnBg.input.hitArea.width = mainW;
+                    ui.btnBg.input.hitArea.height = h;
+                }
+                ui.btnBg.setFillStyle(tier.bg, 0.95).setStrokeStyle(1.4, tier.color, 0.95);
+                ui.btnLabel.setPosition(mainX, y).setColor(count > 0 ? tier.textHex : '#94a3b8')
+                    .setText(`${tier.short} (${count}) ${meta.hotkey}`);
+
+                ui.switchBg.setVisible(hasHigher).setStrokeStyle(1.4, tier.color, 0.95);
+                ui.switchLabel.setVisible(hasHigher).setText(ui.picker ? '▼' : '▲');
+            }
+
+            closePotionPicker(kind) {
+                const ui = this.potionBarUI && this.potionBarUI[kind];
+                if (!ui) return;
+                if (ui.picker) {
+                    ui.picker.destroy();
+                    ui.picker = null;
+                }
+                if (ui.switchLabel && ui.switchLabel.visible) {
+                    ui.switchLabel.setText('▲');
+                }
+            }
+
+            closePotionPickers() {
+                this.closePotionPicker('hp');
+                this.closePotionPicker('mp');
+            }
+
+            togglePotionPicker(kind) {
+                if (this.S.isDead || this.modalContainer) return;
+                const ui = this.potionBarUI && this.potionBarUI[kind];
+                if (!ui) return;
+                if (ui.picker) {
+                    this.closePotionPicker(kind);
+                    return;
+                }
+                this.closePotionPicker(kind === 'hp' ? 'mp' : 'hp');
+                const unlocked = this.getUnlockedPotionTiers(kind);
+                if (unlocked.length <= 1) return;
+
+                const meta = this.getPotionMeta(kind);
+                const { x, y } = ui.geo;
+                const c = this.add.container(0, 0).setDepth(58);
+                ui.picker = c;
+                ui.switchLabel.setText('▼');
+
+                const pillGap = 4;
+                const pillH = 22;
+                const pillW = unlocked.length === 2 ? 76 : 60;
+                const totalW = unlocked.length * pillW + (unlocked.length - 1) * pillGap + 12;
+                const popY = y - 28;
+                const popX = Math.max(totalW / 2 + 8, Math.min(this.W - totalW / 2 - 8, x));
+
+                c.add(this.add.rectangle(popX, popY, totalW, pillH + 10, 0x020617, 0.96)
+                    .setStrokeStyle(1.5, 0x475569, 0.95));
+
+                const startX = popX - (totalW - 12) / 2 + pillW / 2;
+                unlocked.forEach((tier, idx) => {
+                    const px = startX + idx * (pillW + pillGap);
+                    const count = (this.S[meta.countsKey] && this.S[meta.countsKey][tier.id]) || 0;
+                    const isSelected = this.S[meta.selectedKey] === tier.id;
+
+                    const bg = this.add.rectangle(px, popY, pillW, pillH, tier.bg, 0.98)
+                        .setStrokeStyle(isSelected ? 2 : 1.2, isSelected ? 0xfde047 : tier.color, 1)
+                        .setInteractive({ useHandCursor: true });
+                    const lbl = this.add.text(px, popY, `${tier.label} (${count})`, {
+                        fontSize: '9.5px',
+                        fontStyle: 'bold',
+                        color: isSelected ? '#fef08a' : (count > 0 ? tier.textHex : '#64748b')
+                    }).setOrigin(0.5);
+
+                    bg.on('pointerover', () => bg.setFillStyle(tier.hoverBg, 1));
+                    bg.on('pointerout',  () => bg.setFillStyle(tier.bg, 0.98));
+                    bg.on('pointerdown', () => {
+                        this.S[meta.selectedKey] = tier.id;
+                        this.closePotionPicker(kind);
+                        this.updatePotionBarUI(kind);
+                        saveGameProgress();
+                        this.logText.setColor(tier.hex);
+                        this.logText.setText(`${meta.fullLabel} hotkey ${meta.hotkey} set to ${tier.name} (+${tier.label} ${meta.statLabel}, holding ${count}).`);
+                    });
+                    c.add([bg, lbl]);
+                });
             }
 
             drawSpecialBar() {
@@ -1989,8 +2349,19 @@
                     box.lineStyle(1.5, 0x38bdf8, 0.75);
                     box.strokeRoundedRect(px, py, pw, ph, 8);
 
-                    this.gearHeaderText = this.add.text(px + 12, py + 8, `${heroPossessive(this.S.heroName).toUpperCase()} GEAR  (Tap Weapon/Shield/Ring for Gems)`, {
+                    this.gearHeaderText = this.add.text(px + 12, py + 8, `${heroPossessive(this.S.heroName).toUpperCase()} GEAR`, {
                         fontSize: '11.5px', fontStyle: 'bold', color: '#38bdf8'
+                    });
+
+                    const forgeBgP = this.add.rectangle(px + pw - 74, py + 15, 56, 18, 0x422006, 0.96)
+                        .setStrokeStyle(1.2, 0xfbbf24, 0.95).setInteractive({ useHandCursor: true });
+                    this.add.text(px + pw - 74, py + 15, '▲ Forge', {
+                        fontSize: '9.5px', fontStyle: 'bold', color: '#fef08a'
+                    }).setOrigin(0.5);
+                    forgeBgP.on('pointerover', () => forgeBgP.setFillStyle(0x713f12, 0.98));
+                    forgeBgP.on('pointerout',  () => forgeBgP.setFillStyle(0x422006, 0.96));
+                    forgeBgP.on('pointerdown', () => {
+                        if (!this.S.isDead && !this.modalContainer) this.openUpgradeModal();
                     });
 
                     this.slotCountText = this.add.text(px + pw - 12, py + 8, '0/7', {
@@ -2007,8 +2378,19 @@
                         fontSize: '14.5px', fontStyle: 'bold', color: '#38bdf8'
                     });
 
+                    const forgeBgD = this.add.rectangle(px + pw - 102, py + 19, 54, 19, 0x422006, 0.96)
+                        .setStrokeStyle(1.2, 0xfbbf24, 0.95).setInteractive({ useHandCursor: true });
+                    this.add.text(px + pw - 102, py + 19, '▲ Forge', {
+                        fontSize: '10px', fontStyle: 'bold', color: '#fef08a'
+                    }).setOrigin(0.5);
+                    forgeBgD.on('pointerover', () => forgeBgD.setFillStyle(0x713f12, 0.98));
+                    forgeBgD.on('pointerout',  () => forgeBgD.setFillStyle(0x422006, 0.96));
+                    forgeBgD.on('pointerdown', () => {
+                        if (!this.S.isDead && !this.modalContainer) this.openUpgradeModal();
+                    });
+
                     this.slotCountText = this.add.text(px + pw - 14, py + 12, '0 / 7 Slots', {
-                        fontSize: '12px', fontStyle: 'bold', color: '#94a3b8'
+                        fontSize: '11.5px', fontStyle: 'bold', color: '#94a3b8'
                     }).setOrigin(1, 0);
 
                     box.lineStyle(1, 0x1e293b, 1);
@@ -2429,9 +2811,17 @@
 
             usePotion() {
                 if (this.S.isDead || this.modalContainer) return;
-                if (this.S.potions <= 0) {
+                this.closePotionPickers();
+                const tier = getHpPotionTier(this.S.selectedHpPotion);
+                const count = (this.S.hpPotions && this.S.hpPotions[tier.id]) || 0;
+                if (count <= 0) {
+                    const otherCount = HP_POTION_TIERS.reduce((sum, t) => sum + ((this.S.hpPotions && this.S.hpPotions[t.id]) || 0), 0);
                     this.logText.setColor('#fca5a5');
-                    this.logText.setText('No Health Potions left! Defeat monsters to drop more.');
+                    this.logText.setText(
+                        otherCount > 0
+                            ? `No ${tier.name}s (${tier.label}) left! Tap ▲ next to HP Pot to switch to another tier.`
+                            : 'No Health Potions left! Defeat monsters to drop more.'
+                    );
                     return;
                 }
                 if (this.S.mattHp >= this.S.mattMaxHp) {
@@ -2440,26 +2830,37 @@
                     return;
                 }
 
-                this.S.potions--;
-                const healAmount = Math.max(1, Math.round(this.S.mattMaxHp * 0.25));
+                this.S.hpPotions[tier.id] = Math.max(0, count - 1);
+                this.S.potions = this.S.hpPotions.hp25;
+                const healAmount = tier.pct >= 1 ? this.S.mattMaxHp : Math.max(1, Math.round(this.S.mattMaxHp * tier.pct));
                 const actualHeal = Math.min(healAmount, this.S.mattMaxHp - this.S.mattHp);
                 this.S.mattHp += actualHeal;
                 this.updateStatsDisplay();
 
-                this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH + 10, `+${actualHeal} HP`, '#4ade80');
+                this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH + 10, `+${actualHeal} HP`, '#4ade80', tier.pct >= 1 ? '22px' : '20px');
                 this.spawnParticleBurst(this.mattBaseX, this.mattBaseY - this.L.mattH * 0.5, {
-                    speedMin: 40, speedMax: 110, scaleStart: 0.45, lifespan: 520, tint: [0x22c55e, 0x86efac], count: 14
+                    speedMin: 40, speedMax: tier.pct >= 1 ? 150 : 110, scaleStart: tier.pct >= 1 ? 0.55 : 0.45, lifespan: 520,
+                    tint: tier.pct >= 1 ? [0x22c55e, 0x86efac, 0xfef08a] : [0x22c55e, 0x86efac],
+                    count: tier.pct >= 1 ? 22 : (tier.pct >= 0.5 ? 18 : 14)
                 });
 
                 this.logText.setColor('#86efac');
-                this.logText.setText(`${this.S.heroName} drank a Health Potion and recovered +${actualHeal} HP (25% Max HP)!`);
+                this.logText.setText(`${this.S.heroName} drank a ${tier.name} and recovered +${actualHeal} HP (${tier.label} Max HP)!`);
             }
 
             useManaPotion() {
                 if (this.S.isDead || this.modalContainer) return;
-                if (this.S.manaPotions <= 0) {
+                this.closePotionPickers();
+                const tier = getMpPotionTier(this.S.selectedMpPotion);
+                const count = (this.S.mpPotions && this.S.mpPotions[tier.id]) || 0;
+                if (count <= 0) {
+                    const otherCount = MP_POTION_TIERS.reduce((sum, t) => sum + ((this.S.mpPotions && this.S.mpPotions[t.id]) || 0), 0);
                     this.logText.setColor('#93c5fd');
-                    this.logText.setText("No Mana Potions! Buy them in Gabby's Shop for 100g.");
+                    this.logText.setText(
+                        otherCount > 0
+                            ? `No ${tier.name}s (${tier.label}) left! Tap ▲ next to MP Pot to switch to another tier.`
+                            : "No Mana Potions left! Buy 25%, 50%, or 100% Mana Potions in Gabby's Shop."
+                    );
                     return;
                 }
                 if (this.S.mattMp >= this.S.mattMaxMp) {
@@ -2468,19 +2869,23 @@
                     return;
                 }
 
-                this.S.manaPotions--;
-                const actualGain = this.S.mattMaxMp - this.S.mattMp;
-                this.S.mattMp = this.S.mattMaxMp;
-                this.mpRegenBuffer = 0;
+                this.S.mpPotions[tier.id] = Math.max(0, count - 1);
+                this.S.manaPotions = this.S.mpPotions.mp25;
+                const gainAmount = tier.pct >= 1 ? this.S.mattMaxMp : Math.max(1, Math.round(this.S.mattMaxMp * tier.pct));
+                const actualGain = Math.min(gainAmount, this.S.mattMaxMp - this.S.mattMp);
+                this.S.mattMp += actualGain;
+                if (this.S.mattMp >= this.S.mattMaxMp) this.mpRegenBuffer = 0;
                 this.updateStatsDisplay();
 
-                this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH + 10, `+${actualGain} MP`, '#60a5fa');
+                this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH + 10, `+${actualGain} MP`, tier.hex, tier.pct >= 1 ? '22px' : '20px');
                 this.spawnParticleBurst(this.mattBaseX, this.mattBaseY - this.L.mattH * 0.5, {
-                    speedMin: 40, speedMax: 110, scaleStart: 0.45, lifespan: 520, tint: [0x3b82f6, 0x93c5fd, 0x38bdf8], count: 14
+                    speedMin: 40, speedMax: tier.pct >= 1 ? 150 : 110, scaleStart: tier.pct >= 1 ? 0.55 : 0.45, lifespan: 520,
+                    tint: tier.pct >= 1 ? [0xa855f7, 0x38bdf8, 0xfef08a] : [0x3b82f6, 0x93c5fd, 0x38bdf8],
+                    count: tier.pct >= 1 ? 22 : (tier.pct >= 0.5 ? 18 : 14)
                 });
 
-                this.logText.setColor('#93c5fd');
-                this.logText.setText(`${this.S.heroName} drank a Mana Potion and restored full Mana (+${actualGain} MP)!`);
+                this.logText.setColor(tier.hex);
+                this.logText.setText(`${this.S.heroName} drank a ${tier.name} and restored +${actualGain} MP (${tier.label} Max MP)!`);
             }
 
             updateSugarBadge() {
@@ -2646,20 +3051,15 @@
                     `Lv.${this.S.level} | ATK ${this.S.mattAtk} | DEF ${this.S.mattDef} | MAG ${this.S.totalMagic} | Dodge ${this.S.dodgeChance}%`
                 );
                 if (this.goldHeaderText) this.goldHeaderText.setText(`Gold: ${this.S.gold}g`);
-                if (this.potionBtnLabel)  this.potionBtnLabel.setText(
-                    this.isPortrait ? `HP Pot (${this.S.potions})  +25% HP` : `HP Pot (${this.S.potions}) [H]`
-                );
-                if (this.manaPotBtnLabel) this.manaPotBtnLabel.setText(
-                    this.isPortrait ? `Mana Pot (${this.S.manaPotions})  Full MP` : `Mana Pot (${this.S.manaPotions}) [M]`
-                );
+                this.updatePotionBarUI('hp');
+                this.updatePotionBarUI('mp');
                 if (this.gemBtnLabel)     this.gemBtnLabel.setText(`Gems (${this.S.gemPouch.length})`);
                 if (this.mattNameText)   this.mattNameText.setText(`Lv.${this.S.level} ${this.S.heroName}`);
                 if (this.gearHeaderText) {
                     const poss = heroPossessive(this.S.heroName).toUpperCase();
-                    this.gearHeaderText.setText(
-                        this.isPortrait ? `${poss} GEAR  (Tap Weapon/Shield/Ring for Gems)` : `${poss} GEAR`
-                    );
+                    this.gearHeaderText.setText(`${poss} GEAR`);
                 }
+                this.updateEquipUpgradeButtons();
 
                 const ratio = Math.max(0, this.S.mattHp / this.S.mattMaxHp);
                 this.mattHpFill.width = (this.L.mattBarW - 4) * ratio;
@@ -2692,6 +3092,7 @@
             refreshEquipmentPanel() {
                 for (const obj of this.equipRowObjects) obj.destroy();
                 this.equipRowObjects = [];
+                this.equipUpgradeButtons = [];
 
                 let filledCount = 0;
 
@@ -2725,20 +3126,20 @@
                         card.fillStyle(tier.color, 1);
                         card.fillRoundedRect(px, y, 5, cardH, { tl: 6, bl: 6, tr: 0, br: 0 });
 
-                        const slotTag = this.add.text(px + 10, y + 3, slot.label.toUpperCase(), {
-                            fontSize: this.isPortrait ? '8.5px' : '9.5px',
+                        const slotTag = this.add.text(px + 10, y + 2, slot.label.toUpperCase(), {
+                            fontSize: this.isPortrait ? '8px' : '9px',
                             fontStyle: 'bold',
                             color: '#64748b'
                         });
 
-                        const lvTag = this.add.text(px + cardW - 7, y + 3, this.isPortrait ? `Lv.${item.level}` : `Lv.${item.level} ${tier.name}`, {
-                            fontSize: this.isPortrait ? '9.5px' : '10px',
+                        const lvTag = this.add.text(px + cardW - 7, y + 2, this.isPortrait ? `Lv.${item.level}` : `Lv.${item.level} ${tier.name}`, {
+                            fontSize: this.isPortrait ? '9px' : '10px',
                             fontStyle: 'bold',
                             color: tier.hex
                         }).setOrigin(1, 0);
 
-                        const nameTxt = this.add.text(px + 10, y + 14, item.name, {
-                            fontSize: this.isPortrait ? '11px' : '12px',
+                        const nameTxt = this.add.text(px + 10, y + (this.isPortrait ? 11 : 13), item.name, {
+                            fontSize: this.isPortrait ? '10.5px' : '11.5px',
                             fontStyle: 'bold',
                             color: '#f8fafc'
                         });
@@ -2749,17 +3150,73 @@
                         if (item.hp > 0)  baseParts.push(`+${item.hp} HP`);
                         if (item.dodge > 0) baseParts.push(`+${item.dodge}% EVA`);
 
-                        const statTxt = this.add.text(px + 10, y + 29, baseParts.join(' '), {
-                            fontSize: this.isPortrait ? '9.5px' : '10.5px',
+                        const statTxt = this.add.text(px + 10, y + (this.isPortrait ? 23 : 27), baseParts.join(' '), {
+                            fontSize: this.isPortrait ? '9px' : '10px',
                             color: tier.hex
                         });
 
                         this.equipRowObjects.push(card, slotTag, lvTag, nameTxt, statTxt);
 
+                        // Upper card click: socketable slots open Gem Modal; non-socketable open Forge/Upgrade Modal
+                        const upperH = cardH - (this.isPortrait ? 16 : 19);
+                        const upperHit = this.add.rectangle(px + cardW / 2, y + upperH / 2, cardW, upperH, 0x000000, 0)
+                            .setInteractive({ useHandCursor: true });
+                        upperHit.on('pointerdown', () => {
+                            if (this.S.isDead || this.modalContainer) return;
+                            if (item.gemSlots > 0) {
+                                this.S.gemPage = 0;
+                                this.openGemModal(slot.key);
+                            } else {
+                                this.openUpgradeModal(slot.key);
+                            }
+                        });
+                        this.equipRowObjects.push(upperHit);
+
+                        // Quick +1 Level upgrade button in bottom-left of every equipped gear card
+                        const preview = getEquipmentNextLevelPreview(item);
+                        const upW = this.isPortrait ? 104 : 118;
+                        const upH = this.isPortrait ? 14 : 16;
+                        const upX = px + 10 + upW / 2;
+                        const upY = y + cardH - (this.isPortrait ? 9 : 10);
+                        if (preview) {
+                            const canAfford = this.S.gold >= preview.cost;
+                            const isTierUp = preview.promoted;
+                            const upBg = this.add.rectangle(
+                                upX, upY, upW, upH,
+                                canAfford ? (isTierUp ? 0x422006 : 0x052e16) : 0x0b1220,
+                                0.96
+                            ).setStrokeStyle(
+                                1.1,
+                                canAfford ? (isTierUp ? preview.nextTier.color : 0x4ade80) : 0x334155,
+                                0.95
+                            ).setInteractive({ useHandCursor: true });
+                            const upTxt = this.add.text(
+                                upX, upY,
+                                isTierUp
+                                    ? `★ ${preview.nextTier.name} · ${preview.cost}g`
+                                    : `▲ +1 Lv · ${preview.cost}g`,
+                                {
+                                    fontSize: this.isPortrait ? '8.5px' : '9px',
+                                    fontStyle: 'bold',
+                                    color: canAfford ? (isTierUp ? preview.nextTier.hex : '#86efac') : '#64748b'
+                                }
+                            ).setOrigin(0.5);
+                            upBg.on('pointerdown', () => this.upgradeEquipmentSlot(slot.key));
+                            this.equipRowObjects.push(upBg, upTxt);
+                            this.equipUpgradeButtons.push({ bg: upBg, lbl: upTxt, slotKey: slot.key });
+                        } else {
+                            const maxLbl = this.add.text(px + 10, upY, '★ MAX LV.100', {
+                                fontSize: this.isPortrait ? '8.5px' : '9px',
+                                fontStyle: 'bold',
+                                color: '#fbbf24'
+                            }).setOrigin(0, 0.5);
+                            this.equipRowObjects.push(maxLbl);
+                        }
+
                         if (item.gemSlots > 0) {
                             for (let s = 0; s < item.gemSlots; s++) {
                                 const sx = px + cardW - 13 - (item.gemSlots - 1 - s) * 16;
-                                const sy = y + cardH - 11;
+                                const sy = y + cardH - (this.isPortrait ? 9 : 10);
                                 const gem = item.gems[s];
                                 const diamond = this.add.polygon(
                                     sx, sy,
@@ -2769,16 +3226,16 @@
                                 ).setStrokeStyle(1.5, gem ? gem.tier.color : 0x64748b, 1);
                                 this.equipRowObjects.push(diamond);
                             }
-
-                            const hit = this.add.rectangle(px + cardW / 2, y + cardH / 2, cardW, cardH, 0x000000, 0)
+                            const gemZoneW = item.gemSlots * 18 + 14;
+                            const gemHit = this.add.rectangle(px + cardW - gemZoneW / 2, upY, gemZoneW, upH + 2, 0x000000, 0)
                                 .setInteractive({ useHandCursor: true });
-                            hit.on('pointerdown', () => {
+                            gemHit.on('pointerdown', () => {
                                 if (!this.S.isDead && !this.modalContainer) {
                                     this.S.gemPage = 0;
                                     this.openGemModal(slot.key);
                                 }
                             });
-                            this.equipRowObjects.push(hit);
+                            this.equipRowObjects.push(gemHit);
                         }
                     } else {
                         card.fillStyle(0x0b1324, 0.72);
@@ -2804,6 +3261,95 @@
                 this.slotCountText.setText(this.isPortrait ? `${filledCount}/7` : `${filledCount} / 7 Slots`);
                 this.rebuildHeroSprite();
                 saveGameProgress();
+            }
+
+            updateEquipUpgradeButtons() {
+                if (!Array.isArray(this.equipUpgradeButtons)) return;
+                for (const btn of this.equipUpgradeButtons) {
+                    const item = this.S.equipment[btn.slotKey];
+                    const preview = getEquipmentNextLevelPreview(item);
+                    if (!preview || !btn.bg || !btn.bg.active) continue;
+                    const canAfford = this.S.gold >= preview.cost;
+                    const isTierUp = preview.promoted;
+                    btn.bg.setFillStyle(
+                        canAfford ? (isTierUp ? 0x422006 : 0x052e16) : 0x0b1220,
+                        0.96
+                    ).setStrokeStyle(
+                        1.1,
+                        canAfford ? (isTierUp ? preview.nextTier.color : 0x4ade80) : 0x334155,
+                        0.95
+                    );
+                    btn.lbl.setColor(canAfford ? (isTierUp ? preview.nextTier.hex : '#86efac') : '#64748b');
+                }
+            }
+
+            upgradeEquipmentSlot(slotKey, fromModal = false) {
+                if (this.S.isDead) return false;
+                if (!fromModal && this.modalContainer) return false;
+                const item = this.S.equipment[slotKey];
+                if (!item) return false;
+                const preview = getEquipmentNextLevelPreview(item);
+                if (!preview) {
+                    this.logText.setColor('#fbbf24');
+                    this.logText.setText(`${item.name} is already at MAX Level 100 (Mythic)!`);
+                    return false;
+                }
+                if (this.S.gold < preview.cost) {
+                    this.logText.setColor('#fca5a5');
+                    this.logText.setText(`Need ${preview.cost}g to upgrade ${item.name} to Lv.${preview.nextLevel} (have ${this.S.gold}g).`);
+                    return false;
+                }
+
+                this.S.gold -= preview.cost;
+                item.level = preview.nextLevel;
+                item.tier = preview.nextTier;
+                item.atk = preview.atk;
+                item.def = preview.def;
+                item.hp = preview.hp;
+                item.dodge = preview.dodge;
+                if (preview.gainsSocket) {
+                    item.gemSlots = 2;
+                    while (item.gems.length < 2) item.gems.push(null);
+                }
+
+                this.recalcMattStats(true);
+                this.refreshEquipmentPanel();
+                this.updateStatsDisplay();
+
+                const burstColor = preview.promoted ? preview.nextTier.color : 0x4ade80;
+                this.spawnParticleBurst(this.mattBaseX, this.mattBaseY - this.L.mattH * 0.55, {
+                    speedMin: 45, speedMax: preview.promoted ? 165 : 105,
+                    scaleStart: preview.promoted ? 0.6 : 0.42,
+                    lifespan: preview.promoted ? 620 : 420,
+                    tint: preview.promoted ? [burstColor, 0xfef08a, 0xffffff] : [0x4ade80, 0xfef08a],
+                    count: preview.promoted ? 24 : 12
+                });
+
+                if (preview.promoted) {
+                    this.spawnFloatingText(
+                        this.mattBaseX, this.mattBaseY - this.L.mattH - 6,
+                        `TIER UP! ${preview.nextTier.name.toUpperCase()} ${item.typeLabel.toUpperCase()}!`,
+                        preview.nextTier.hex,
+                        this.isPortrait ? '15px' : '18px'
+                    );
+                    const sockNote = preview.gainsSocket ? ' + Unlocked 2nd Gem Socket!' : '';
+                    this.logText.setColor(preview.nextTier.hex);
+                    this.logText.setText(`TIER PROMOTION! ${item.name} reached Lv.${item.level} and became ${preview.nextTier.name}!${sockNote}`);
+                } else {
+                    this.spawnFloatingText(
+                        this.mattBaseX, this.mattBaseY - this.L.mattH + 6,
+                        `${item.typeLabel} Lv.${item.level}!`,
+                        '#86efac',
+                        '16px'
+                    );
+                    this.logText.setColor('#86efac');
+                    this.logText.setText(`Upgraded ${item.name} to Lv.${item.level} ${item.tier.name} (-${preview.cost}g).`);
+                }
+
+                if (fromModal) {
+                    this.openUpgradeModal(slotKey);
+                }
+                return true;
             }
 
             getAliveEnemies() {
@@ -2833,13 +3379,17 @@
                     const isTarget = e === this.targetEnemy;
                     if (e.targetMarker) e.targetMarker.setVisible(showMarker && isTarget);
                     if (e.hpBarBg) {
+                        const baseBorder = e.isBoss
+                            ? (e.rarity && e.rarity.rank >= 2 ? e.rarity.color : 0xfbbf24)
+                            : (e.rarity && e.rarity.rank > 0 ? e.rarity.color : 0x475569);
                         if (isTarget && showMarker) {
                             e.hpBarBg.setStrokeStyle(2, e.isBoss ? 0xfef08a : 0x38bdf8, 1);
                         } else {
-                            e.hpBarBg.setStrokeStyle(e.isBoss ? 2 : 1.5, e.isBoss ? 0xfbbf24 : 0x475569, 1);
+                            e.hpBarBg.setStrokeStyle(e.isBoss || (e.rarity && e.rarity.rank >= 2) ? 2 : 1.5, baseBorder, 1);
                         }
                     }
                 }
+                this.updateMagicBarUI();
             }
 
             getFormationSlots(count) {
@@ -2901,6 +3451,105 @@
                 return picked;
             }
 
+            getRarityMonsterTexture(baseKey, rarity) {
+                if (!rarity || rarity.rank <= 0) return { key: baseKey, pad: 0 };
+                const pad = 16;
+                const cacheKey = `${baseKey}_r${rarity.rank}`;
+                if (this.textures.exists(cacheKey)) return { key: cacheKey, pad };
+
+                const srcTex = this.textures.get(baseKey);
+                const srcImg = srcTex && srcTex.getSourceImage ? srcTex.getSourceImage() : null;
+                if (!srcImg || !srcImg.width || !srcImg.height) return { key: baseKey, pad: 0 };
+
+                const w = srcImg.width;
+                const h = srcImg.height;
+                const tmp = document.createElement('canvas');
+                tmp.width = w;
+                tmp.height = h;
+                const tctx = tmp.getContext('2d');
+                tctx.drawImage(srcImg, 0, 0);
+
+                try {
+                    const imgData = tctx.getImageData(0, 0, w, h);
+                    const d = imgData.data;
+                    const [tr, tg, tb] = rarity.rgb;
+                    const baseMix = rarity.tintMix;
+                    const isElite = rarity.rank >= 4;
+
+                    for (let i = 0; i < d.length; i += 4) {
+                        if (d[i + 3] < 16) continue;
+                        const r = d[i], g = d[i + 1], b = d[i + 2];
+                        const lum = (r * 3 + g * 6 + b) / 10;
+                        // Preserve bold black cartoon ink outlines cleanly
+                        if (lum < 34) continue;
+                        const midFactor = 0.65 + 0.35 * Math.max(0, 1 - Math.abs(lum / 255 - 0.52) * 1.4);
+                        const mix = Math.min(0.45, baseMix * midFactor);
+                        let nr = r * (1 - mix) + tr * mix;
+                        let ng = g * (1 - mix) + tg * mix;
+                        let nb = b * (1 - mix) + tb * mix;
+                        if (isElite && lum > 175) {
+                            // Subtle radiant highlight gleam for Legendary / Mythic variants
+                            const boost = rarity.rank === 5 ? 0.16 : 0.18;
+                            nr = nr * (1 - boost) + (rarity.rank === 5 ? 255 : 254) * boost;
+                            ng = ng * (1 - boost) + (rarity.rank === 5 ? 190 : 240) * boost;
+                            nb = nb * (1 - boost) + (rarity.rank === 5 ? 120 : 138) * boost;
+                        }
+                        d[i]     = Math.max(0, Math.min(255, Math.round(nr)));
+                        d[i + 1] = Math.max(0, Math.min(255, Math.round(ng)));
+                        d[i + 2] = Math.max(0, Math.min(255, Math.round(nb)));
+                    }
+                    tctx.putImageData(imgData, 0, 0);
+                } catch (err) {
+                    return { key: baseKey, pad: 0 };
+                }
+
+                const canvasTex = this.textures.createCanvas(cacheKey, w + pad * 2, h + pad * 2);
+                const ctx = canvasTex.getContext();
+                ctx.clearRect(0, 0, w + pad * 2, h + pad * 2);
+
+                // Vibrant colored rarity aura rim behind the sprite
+                ctx.save();
+                ctx.shadowColor = rarity.hex;
+                ctx.shadowBlur = rarity.glowBlur;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.drawImage(tmp, pad, pad);
+                if (rarity.rank >= 3) {
+                    ctx.drawImage(tmp, pad, pad);
+                }
+                ctx.restore();
+
+                // Crisp tinted sprite on top
+                ctx.drawImage(tmp, pad, pad);
+
+                // Subtle gleaming diamond sparkles around Legendary / Mythic variants
+                if (rarity.rank >= 4) {
+                    const sparkCoords = [
+                        [pad + w * 0.16, pad + h * 0.18, 6],
+                        [pad + w * 0.84, pad + h * 0.22, 5],
+                        [pad + w * 0.78, pad + h * 0.72, 4.5]
+                    ];
+                    ctx.save();
+                    for (const [sx, sy, sz] of sparkCoords) {
+                        ctx.fillStyle = rarity.rank === 5 ? '#fef08a' : '#ffffff';
+                        ctx.strokeStyle = rarity.hex;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy - sz);
+                        ctx.lineTo(sx + sz * 0.55, sy);
+                        ctx.lineTo(sx, sy + sz);
+                        ctx.lineTo(sx - sz * 0.55, sy);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                canvasTex.refresh();
+                return { key: cacheKey, pad };
+            }
+
             spawnMonster() {
                 if (this.S.isDead) return;
                 this.clearCurrentMonster();
@@ -2951,41 +3600,64 @@
                 encounterList.forEach((data, idx) => {
                     const slot = slots[idx];
                     const isBoss = !!data.isBoss;
+                    const rarity = rollEnemyRarity(this.S.level, isBoss);
                     let maxHp, atk;
                     if (isBoss) {
                         const bossMult = 1 + this.S.bossesDefeated * 0.80;
-                        maxHp = Math.round(data.baseHp * bossMult);
-                        atk = Math.round(data.baseAtk * (1 + this.S.bossesDefeated * 0.48));
+                        maxHp = Math.round(data.baseHp * bossMult * rarity.hpMult);
+                        atk = Math.round(data.baseAtk * (1 + this.S.bossesDefeated * 0.48) * rarity.atkMult);
                     } else {
                         const hpMult  = 1 + Math.floor(this.S.kills / 3) * 0.40 + this.S.bossesDefeated * 0.36;
                         const atkMult = 1 + Math.floor(this.S.kills / 3) * 0.34 + this.S.bossesDefeated * 0.31;
-                        maxHp = Math.max(data.baseHp, Math.round(data.baseHp * hpMult));
-                        atk   = Math.max(data.baseAtk, Math.round(data.baseAtk * atkMult));
+                        maxHp = Math.max(data.baseHp, Math.round(data.baseHp * hpMult * rarity.hpMult));
+                        atk   = Math.max(data.baseAtk, Math.round(data.baseAtk * atkMult * rarity.atkMult));
                     }
 
                     const baseDisplayH = this.isPortrait ? data.portraitHeight : data.displayHeight;
-                    const displayH = Math.round(baseDisplayH * slot.scaleMult);
+                    const maxAllowedH = this.isPortrait ? (isBoss ? 172 : 158) : (isBoss ? 252 : 232);
+                    const displayH = Math.min(maxAllowedH, Math.round(baseDisplayH * slot.scaleMult * rarity.scaleMult));
                     const ex = slot.x;
                     const ey = slot.y + Math.round(data.groundOffset * slot.scaleMult);
                     const barW = slot.barW;
 
-                    const shadowW = Math.round((this.isPortrait ? 92 : 122) * slot.scaleMult * (isBoss ? 1.25 : data.displayHeight >= 195 ? 1.12 : 0.95));
+                    const shadowW = Math.round((this.isPortrait ? 92 : 122) * slot.scaleMult * rarity.scaleMult * (isBoss ? 1.25 : data.displayHeight >= 195 ? 1.12 : 0.95));
                     const shadow = this.add.ellipse(ex, ey, shadowW, Math.round(18 * slot.scaleMult), 0x000000, 0.5)
                         .setDepth(slot.depth - 2);
 
                     let bossAura = null;
+                    let rarityAura = null;
+                    let rarityAuraTween = null;
                     if (isBoss) {
-                        bossAura = this.add.ellipse(ex, ey - 2, Math.round((this.isPortrait ? 128 : 168) * slot.scaleMult), Math.round(24 * slot.scaleMult), data.auraColor || 0xa855f7, 0.35)
-                            .setStrokeStyle(2.5, data.auraStroke || 0xef4444, 0.9)
+                        const auraFill = rarity.rank >= 2 ? rarity.color : (data.auraColor || 0xa855f7);
+                        const auraBorder = rarity.rank >= 4 ? 0xfef08a : (data.auraStroke || 0xef4444);
+                        bossAura = this.add.ellipse(ex, ey - 2, Math.round((this.isPortrait ? 128 : 168) * slot.scaleMult), Math.round(24 * slot.scaleMult), auraFill, 0.35)
+                            .setStrokeStyle(2.5, auraBorder, 0.9)
                             .setDepth(slot.depth - 1);
                         this.tweens.add({
                             targets: bossAura,
                             scaleX: 1.12, alpha: 0.65, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
                         });
+                    } else if (rarity.rank > 0) {
+                        const ringW = Math.round((this.isPortrait ? 96 : 130) * slot.scaleMult * (1 + rarity.rank * 0.04));
+                        const ringH = Math.round(18 * slot.scaleMult);
+                        rarityAura = this.add.ellipse(ex, ey - 1, ringW, ringH, rarity.color, 0.14 + rarity.rank * 0.05)
+                            .setStrokeStyle(rarity.rank >= 3 ? 2.2 : 1.6, rarity.color, 0.78 + rarity.rank * 0.04)
+                            .setDepth(slot.depth - 1);
+                        if (rarity.rank >= 2) {
+                            rarityAuraTween = this.tweens.add({
+                                targets: rarityAura,
+                                scaleX: 1.09, alpha: 0.82, duration: Math.max(550, 950 - rarity.rank * 80), yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+                            });
+                        }
                     }
 
-                    const sprite = this.add.image(ex, ey, data.key).setOrigin(0.5, 1).setDepth(slot.depth);
-                    const mScale = displayH / sprite.height;
+                    const texInfo = this.getRarityMonsterTexture(data.key, rarity);
+                    const baseSrcTex = this.textures.get(data.key);
+                    const baseSrcImg = baseSrcTex && baseSrcTex.getSourceImage ? baseSrcTex.getSourceImage() : null;
+                    const unpaddedH = (baseSrcImg && baseSrcImg.height) ? baseSrcImg.height : 1;
+                    const spriteY = ey + (texInfo.pad > 0 ? Math.round(texInfo.pad * (displayH / unpaddedH)) : 0);
+                    const sprite = this.add.image(ex, spriteY, texInfo.key).setOrigin(0.5, 1).setDepth(slot.depth);
+                    const mScale = displayH / (texInfo.pad > 0 ? unpaddedH : sprite.height);
                     sprite.setScale(mScale);
                     sprite.setAlpha(0);
                     this.tweens.add({
@@ -2997,7 +3669,7 @@
 
                     const idleTween = this.tweens.add({
                         targets: sprite,
-                        y: ey - Math.max(2, Math.round(data.bobAmount * slot.scaleMult)),
+                        y: spriteY - Math.max(2, Math.round(data.bobAmount * slot.scaleMult)),
                         scaleY: mScale * 1.03,
                         duration: (isBoss ? 1050 : 880) + idx * 90,
                         yoyo: true,
@@ -3005,8 +3677,8 @@
                         ease: 'Sine.easeInOut'
                     });
 
-                    const rawBarY = ey - displayH - (this.isPortrait ? 24 : 30);
-                    const barY = Math.max(this.isPortrait ? 142 : 154, rawBarY);
+                    const rawBarY = ey - displayH - (this.isPortrait ? 30 : 38);
+                    const barY = Math.max(this.isPortrait ? 138 : 148, rawBarY);
 
                     // Clamp enemy click zone strictly above the HP & Mana Potion buttons
                     const maxHitBottom = this.isPortrait ? 326 : 418;
@@ -3021,12 +3693,16 @@
                         .setInteractive({ useHandCursor: true })
                         .setDepth(slot.depth + 20);
                     const compact = encounterList.length > 1;
+                    const rarityFullPrefix = rarity.rank > 0 ? `${rarity.name} ` : '';
+                    const rarityCompactPrefix = rarity.rank > 0 ? `${rarity.short} ` : '';
+                    const starSuffix = (!compact && rarity.stars) ? ` ${rarity.stars}` : '';
+                    const fullEnemyName = `${rarityFullPrefix}${data.name}`;
                     const shortName = compact
-                        ? (isBoss ? 'BOSS' : (data.short || data.name.split(' ').pop()))
-                        : (isBoss ? `[BOSS] ${data.name}` : data.name);
+                        ? (isBoss ? (rarity.rank > 0 ? `${rarity.short} BOSS` : 'BOSS') : `${rarityCompactPrefix}${data.short || data.name.split(' ').pop()}`)
+                        : (isBoss ? `[${rarity.rank > 0 ? rarity.name + ' ' : ''}BOSS] ${data.name}${starSuffix}` : `${fullEnemyName}${starSuffix}`);
                     const displayName = compact
                         ? `${shortName} (${atk})`
-                        : (isBoss ? `[BOSS] ${data.name}` : `${data.name} (ATK ${atk})`);
+                        : (isBoss ? shortName : `${shortName} (ATK ${atk})`);
 
                     const uiDepth = slot.depth + 25;
                     const targetMarker = this.add.text(ex, barY - (compact ? 24 : 28), '▼', {
@@ -3037,16 +3713,20 @@
                         strokeThickness: 3
                     }).setOrigin(0.5).setDepth(uiDepth + 1).setVisible(false);
 
+                    const nameColor = rarity.rank > 0 ? rarity.hex : (isBoss ? '#f87171' : '#f8fafc');
                     const nameText = this.add.text(ex, barY - 12, displayName, {
-                        fontSize: compact ? (this.isPortrait ? '9.5px' : '11px') : (this.isPortrait ? '12.5px' : '14px'),
+                        fontSize: compact ? (this.isPortrait ? '9px' : '10.5px') : (this.isPortrait ? '12px' : '13.5px'),
                         fontStyle: 'bold',
-                        color: isBoss ? '#f87171' : '#f8fafc',
+                        color: nameColor,
                         stroke: '#020617',
                         strokeThickness: 3
                     }).setOrigin(0.5).setDepth(uiDepth);
 
+                    const hpBarStroke = isBoss
+                        ? (rarity.rank >= 2 ? rarity.color : 0xfbbf24)
+                        : (rarity.rank > 0 ? rarity.color : 0x475569);
                     const hpBarBg = this.add.rectangle(ex, barY + 5, barW, compact ? 12 : 14, 0x0f172a, 0.95)
-                        .setStrokeStyle(isBoss ? 2 : 1.5, isBoss ? 0xfbbf24 : 0x475569, 1)
+                        .setStrokeStyle(isBoss || rarity.rank >= 2 ? 2 : 1.5, hpBarStroke, 1)
                         .setDepth(uiDepth);
                     const hpBarFill = this.add.rectangle(ex - (barW / 2 - 2), barY + 5, barW - 4, compact ? 8 : 10, isBoss ? 0xa855f7 : 0xef4444, 1)
                         .setOrigin(0, 0.5)
@@ -3062,15 +3742,34 @@
                         .setOrigin(0, 0.5)
                         .setDepth(uiDepth);
 
+                    // Elemental Weakness & Resistance badge below the attack timer bar
+                    const weakEl = data.weak ? GEM_ELEMENTS[data.weak] : null;
+                    const resEl = data.resist ? GEM_ELEMENTS[data.resist] : null;
+                    const affY = barY + (compact ? 28 : 31);
+                    const affFont = compact ? (this.isPortrait ? '8.5px' : '9px') : (this.isPortrait ? '9.5px' : '10px');
+                    const affW = Math.max(barW, compact ? 92 : 136);
+                    const affBg = this.add.rectangle(ex, affY, affW, compact ? 13 : 15, 0x020617, 0.82)
+                        .setStrokeStyle(1, 0x334155, 0.75)
+                        .setDepth(uiDepth);
+                    const affWeakText = weakEl
+                        ? this.add.text(ex - affW * 0.24, affY, compact ? `W:${weakEl.tag}` : `Weak ${weakEl.tag}`, {
+                            fontSize: affFont, fontStyle: 'bold', color: weakEl.hex
+                        }).setOrigin(0.5).setDepth(uiDepth + 1)
+                        : null;
+                    const affResText = resEl
+                        ? this.add.text(ex + affW * 0.24, affY, compact ? `R:${resEl.tag}` : `Res ${resEl.tag}`, {
+                            fontSize: affFont, fontStyle: 'bold', color: '#94a3b8'
+                        }).setOrigin(0.5).setDepth(uiDepth + 1)
+                        : null;
+
                     const enemy = {
-                        id: this.nextEnemyId++,
                         data,
+                        rarity,
+                        fullName: fullEnemyName,
                         isBoss,
                         baseX: ex,
-                        baseY: ey,
                         displayH,
                         barW,
-                        depth: slot.depth,
                         maxHp,
                         hp: maxHp,
                         atk,
@@ -3080,6 +3779,8 @@
                         freezeTimer: 0,
                         shadow,
                         bossAura,
+                        rarityAura,
+                        rarityAuraTween,
                         sprite,
                         idleTween,
                         hitZone,
@@ -3089,7 +3790,10 @@
                         hpBarFill,
                         hpText,
                         atkBg,
-                        atkFill
+                        atkFill,
+                        affBg,
+                        affWeakText,
+                        affResText
                     };
 
                     hitZone.on('pointerdown', () => {
@@ -3107,17 +3811,18 @@
                     const addCount = encounterList.length - 1;
                     const bossObj = this.enemies.find(e => e.isBoss);
                     const bData = bossData || (bossObj ? bossObj.data : BOSS_MONSTERS[0]);
+                    const bossTitle = bossObj ? bossObj.fullName : bData.name;
                     const escortTxt = addCount === 1 ? ' + 1 escort' : (addCount >= 2 ? ` + ${addCount} escorts` : '');
-                    this.logText.setColor('#f87171');
-                    this.logText.setText(`BOSS FIGHT! ${bData.name}${escortTxt} (Boss ATK ${bossObj ? bossObj.atk : bData.baseAtk}) — Tap any foe to target & strike!`);
+                    this.logText.setColor(bossObj && bossObj.rarity && bossObj.rarity.rank > 0 ? bossObj.rarity.hex : '#f87171');
+                    this.logText.setText(`BOSS FIGHT! ${bossTitle}${escortTxt} (Boss ATK ${bossObj ? bossObj.atk : bData.baseAtk}) — Tap any foe to target & strike!`);
                 } else if (encounterList.length > 1) {
-                    const names = encounterList.map(m => m.short || m.name.split(' ').pop()).join(', ');
+                    const names = this.enemies.map(e => (e.rarity && e.rarity.rank > 0 ? `${e.rarity.short} ` : '') + (e.data.short || e.data.name.split(' ').pop())).join(', ');
                     this.logText.setColor('#fde68a');
                     this.logText.setText(`${encounterList.length} enemies appeared (${names}) — Tap any enemy to target & strike!`);
                 } else {
                     const solo = this.enemies[0];
-                    this.logText.setColor('#cbd5e1');
-                    this.logText.setText(`${solo.data.name} appeared (ATK ${solo.atk}) — Attacks paused until you strike!`);
+                    this.logText.setColor(solo.rarity && solo.rarity.rank > 0 ? solo.rarity.hex : '#cbd5e1');
+                    this.logText.setText(`${solo.fullName} appeared (ATK ${solo.atk}) — Attacks paused until you strike!`);
                 }
             }
 
@@ -3158,13 +3863,18 @@
                 const ey = target.sprite.y - target.displayH * 0.55;
 
                 let totalDmg = this.S.mattAtk;
-                let fireDmg = this.S.magicFire;
-                let freezeDmg = this.S.magicFreeze;
-                let boltDmg = (this.S.magicLightning > 0 && Math.random() < 0.50) ? this.S.magicLightning : 0;
+                const fireAff = getElementAffinity(target.data, 'fire');
+                const freezeAff = getElementAffinity(target.data, 'freeze');
+                const boltAff = getElementAffinity(target.data, 'lightning');
+                let fireDmg = this.S.magicFire > 0 ? Math.max(1, Math.round(this.S.magicFire * fireAff.mult)) : 0;
+                let freezeDmg = this.S.magicFreeze > 0 ? Math.max(1, Math.round(this.S.magicFreeze * freezeAff.mult)) : 0;
+                let boltDmg = (this.S.magicLightning > 0 && Math.random() < 0.50)
+                    ? Math.max(1, Math.round(this.S.magicLightning * boltAff.mult))
+                    : 0;
                 let zapCrit = false;
 
                 if (boltDmg > 0) {
-                    const critChance = Math.min(0.65, 0.22 + boltDmg * 0.025);
+                    const critChance = Math.min(0.65, 0.22 + this.S.magicLightning * 0.025);
                     if (Math.random() < critChance) {
                         boltDmg *= 2;
                         zapCrit = true;
@@ -3193,17 +3903,19 @@
 
                 if (fireDmg > 0) {
                     this.spawnParticleBurst(ex, ey, {
-                        speedMin: 40, speedMax: 110, scaleStart: 0.42, lifespan: 340, tint: [0xf97316, 0xef4444], count: 10
+                        speedMin: 40, speedMax: 110, scaleStart: 0.42, lifespan: 340, tint: [0xf97316, 0xef4444], count: fireAff.kind === 'weak' ? 14 : 10
                     });
-                    this.spawnFloatingText(ex - 32, ey - 44, `-${fireDmg} FIRE`, '#f97316', '15px');
+                    const fTag = fireAff.kind === 'weak' ? 'FIRE+' : (fireAff.kind === 'resist' ? 'FIRE↓' : 'FIRE');
+                    this.spawnFloatingText(ex - 32, ey - 44, `-${fireDmg} ${fTag}`, fireAff.kind === 'resist' ? '#94a3b8' : '#f97316', '15px');
                 }
 
                 if (freezeDmg > 0) {
-                    target.chillTimer = 2600;
+                    target.chillTimer = freezeAff.kind === 'resist' ? 1400 : (freezeAff.kind === 'weak' ? 3400 : 2600);
                     this.spawnParticleBurst(ex, ey, {
-                        speedMin: 28, speedMax: 85, scaleStart: 0.38, lifespan: 380, tint: [0x38bdf8, 0xe0f2fe], count: 10
+                        speedMin: 28, speedMax: 85, scaleStart: 0.38, lifespan: 380, tint: [0x38bdf8, 0xe0f2fe], count: freezeAff.kind === 'weak' ? 14 : 10
                     });
-                    this.spawnFloatingText(ex + 34, ey - 44, `-${freezeDmg} ICE`, '#38bdf8', '15px');
+                    const iTag = freezeAff.kind === 'weak' ? 'ICE+' : (freezeAff.kind === 'resist' ? 'ICE↓' : 'ICE');
+                    this.spawnFloatingText(ex + 34, ey - 44, `-${freezeDmg} ${iTag}`, freezeAff.kind === 'resist' ? '#94a3b8' : '#38bdf8', '15px');
                 }
 
                 if (boltDmg > 0) {
@@ -3220,10 +3932,11 @@
                         alpha: 0, duration: 210,
                         onComplete: () => bolt.destroy()
                     });
+                    const zTag = boltAff.kind === 'weak' ? 'ZAP+' : (boltAff.kind === 'resist' ? 'ZAP↓' : 'ZAP');
                     this.spawnFloatingText(
                         ex, ey - 66,
-                        zapCrit ? `-${boltDmg} ZAP!!` : `-${boltDmg} ZAP`,
-                        '#facc15',
+                        zapCrit ? `-${boltDmg} ${zTag}!!` : `-${boltDmg} ${zTag}`,
+                        boltAff.kind === 'resist' ? '#94a3b8' : '#facc15',
                         zapCrit ? '18px' : '15px'
                     );
                 }
@@ -3358,14 +4071,27 @@
                 const targets = isAoE ? this.getAliveEnemies() : [target];
                 const defeated = [];
                 let critCount = 0;
+                let weakCount = 0;
+                let resistCount = 0;
                 let totalDmgDealt = 0;
+                let singleFreezeSec = (freezeMs / 1000).toFixed(1);
 
                 for (const t of targets) {
                     const ex = t.sprite.x;
                     const ey = t.sprite.y - t.displayH * 0.55;
+                    const aff = getElementAffinity(t.data, elemId);
                     const isCrit = Math.random() < (sp.critChance || 0.30);
                     let dmg = isCrit ? baseSpellDmg * 2 : baseSpellDmg;
+                    dmg = Math.max(1, Math.round(dmg * aff.mult));
                     if (isCrit) critCount++;
+                    if (aff.kind === 'weak') weakCount++;
+                    else if (aff.kind === 'resist') resistCount++;
+
+                    const affLabel = aff.kind === 'weak' ? ' WEAK!' : (aff.kind === 'resist' ? ' RESIST' : '');
+                    const dmgColor = aff.kind === 'resist' ? '#94a3b8' : sp.hex;
+                    const dmgSize = targets.length > 1
+                        ? ((isCrit || aff.kind === 'weak') ? '19px' : '16px')
+                        : ((isCrit || aff.kind === 'weak') ? '22px' : '19px');
 
                     if (elemId === 'fire') {
                         const orb = this.add.circle(this.mattBaseX + 36, this.mattBaseY - this.L.mattH * 0.55, isCrit ? 18 : 14, 0xf97316, 1)
@@ -3376,21 +4102,24 @@
                             onComplete: () => {
                                 orb.destroy();
                                 this.spawnParticleBurst(ex, ey, {
-                                    speedMin: 65, speedMax: isCrit ? 210 : 165, scaleStart: isCrit ? 0.8 : 0.65, lifespan: 460, tint: [0xf97316, 0xef4444, 0xfef08a], count: isCrit ? 28 : 20
+                                    speedMin: 65, speedMax: (isCrit || aff.kind === 'weak') ? 210 : 165, scaleStart: (isCrit || aff.kind === 'weak') ? 0.8 : 0.65, lifespan: 460, tint: [0xf97316, 0xef4444, 0xfef08a], count: (isCrit || aff.kind === 'weak') ? 28 : 18
                                 });
                             }
                         });
                         this.spawnFloatingText(
                             ex, ey - 32,
-                            isCrit ? `-${dmg} FIREBALL CRIT!!` : `-${dmg} FIREBALL!`,
-                            '#f97316',
-                            targets.length > 1 ? (isCrit ? '19px' : '17px') : (isCrit ? '22px' : '20px')
+                            isCrit ? `-${dmg} FIREBALL CRIT!!${affLabel}` : `-${dmg} FIREBALL!${affLabel}`,
+                            dmgColor,
+                            dmgSize
                         );
                     } else if (elemId === 'freeze') {
-                        t.freezeTimer = freezeMs;
-                        t.chillTimer = freezeMs + 2000;
+                        const effFreezeMs = aff.kind === 'weak'
+                            ? Math.round(freezeMs * 1.35)
+                            : (aff.kind === 'resist' ? Math.round(freezeMs * 0.5) : freezeMs);
+                        t.freezeTimer = effFreezeMs;
+                        t.chillTimer = effFreezeMs + 2000;
 
-                        const ring = this.add.circle(ex, ey, 16, 0x38bdf8, isCrit ? 0.5 : 0.35)
+                        const ring = this.add.circle(ex, ey, 16, 0x38bdf8, (isCrit || aff.kind === 'weak') ? 0.5 : 0.35)
                             .setStrokeStyle(isCrit ? 5.5 : 4, 0xe0f2fe, 0.95).setDepth(55);
                         this.tweens.add({
                             targets: ring,
@@ -3398,20 +4127,21 @@
                             onComplete: () => ring.destroy()
                         });
                         this.spawnParticleBurst(ex, ey, {
-                            speedMin: 45, speedMax: isCrit ? 170 : 130, scaleStart: isCrit ? 0.7 : 0.55, lifespan: 480, tint: [0x38bdf8, 0x7dd3fc, 0xffffff], count: isCrit ? 26 : 18
+                            speedMin: 45, speedMax: (isCrit || aff.kind === 'weak') ? 170 : 130, scaleStart: (isCrit || aff.kind === 'weak') ? 0.7 : 0.55, lifespan: 480, tint: [0x38bdf8, 0x7dd3fc, 0xffffff], count: (isCrit || aff.kind === 'weak') ? 26 : 16
                         });
 
-                        const sec = (freezeMs / 1000).toFixed(1);
+                        const sec = (effFreezeMs / 1000).toFixed(1);
+                        if (t === target) singleFreezeSec = sec;
                         this.spawnFloatingText(
                             ex, ey - 32,
-                            isCrit ? `-${dmg} FROST CRIT!!` : `-${dmg} FROST!`,
-                            '#38bdf8',
-                            targets.length > 1 ? (isCrit ? '19px' : '17px') : (isCrit ? '22px' : '20px')
+                            isCrit ? `-${dmg} FROST CRIT!!${affLabel}` : `-${dmg} FROST!${affLabel}`,
+                            dmgColor,
+                            dmgSize
                         );
-                        this.spawnFloatingText(ex, ey - 56, `FROZEN ${sec}s!`, '#e0f2fe', '14px');
+                        this.spawnFloatingText(ex, ey - 56, `FROZEN ${sec}s!`, aff.kind === 'resist' ? '#94a3b8' : '#e0f2fe', '14px');
                     } else if (elemId === 'lightning') {
                         const bolts = this.add.graphics().setDepth(55);
-                        bolts.lineStyle(isCrit ? 4.5 : 3, 0xfacc15, 1);
+                        bolts.lineStyle((isCrit || aff.kind === 'weak') ? 4.5 : 3, 0xfacc15, 1);
                         for (let b = -1; b <= 1; b++) {
                             const bx = ex + b * 22;
                             bolts.beginPath();
@@ -3426,7 +4156,12 @@
                             alpha: 0, duration: 280,
                             onComplete: () => bolts.destroy()
                         });
-                        this.spawnFloatingText(ex, ey - 36, isCrit ? `-${dmg} THUNDER CRIT!!` : `-${dmg} THUNDER!`, '#facc15', targets.length > 1 ? (isCrit ? '19px' : '17px') : (isCrit ? '22px' : '20px'));
+                        this.spawnFloatingText(
+                            ex, ey - 36,
+                            isCrit ? `-${dmg} THUNDER CRIT!!${affLabel}` : `-${dmg} THUNDER!${affLabel}`,
+                            dmgColor,
+                            dmgSize
+                        );
                     }
 
                     totalDmgDealt += dmg;
@@ -3451,27 +4186,36 @@
 
                 // Combat log summary
                 const critNote = critCount > 0 ? (targets.length > 1 ? ` (${critCount} CRIT${critCount > 1 ? 'S' : ''}!)` : ' CRIT') : '';
+                const affParts = [];
+                if (targets.length === 1) {
+                    if (weakCount > 0) affParts.push('WEAK 1.5x!');
+                    else if (resistCount > 0) affParts.push('RESISTED 0.5x');
+                } else {
+                    if (weakCount > 0) affParts.push(`${weakCount} Weak`);
+                    if (resistCount > 0) affParts.push(`${resistCount} Resisted`);
+                }
+                const affNote = affParts.length ? ` [${affParts.join(', ')}]` : '';
+
                 if (elemId === 'fire') {
                     this.logText.setColor('#fb923c');
                     this.logText.setText(
                         targets.length > 1
-                            ? `${this.S.heroName} cast Fireball Lv.${spellLevel} (-${mpCost} MP), blasting ALL ${targets.length} enemies for ${totalDmgDealt} total Fire dmg${critNote}!`
-                            : `${this.S.heroName} cast Fireball Lv.${spellLevel} (-${mpCost} MP)${critNote} on ${target.data.name} for ${totalDmgDealt} Fire damage!`
+                            ? `${this.S.heroName} cast Fireball Lv.${spellLevel} (-${mpCost} MP), blasting ALL ${targets.length} enemies for ${totalDmgDealt} total Fire dmg${critNote}${affNote}!`
+                            : `${this.S.heroName} cast Fireball Lv.${spellLevel} (-${mpCost} MP)${critNote} on ${target.data.name} for ${totalDmgDealt} Fire damage${affNote}!`
                     );
                 } else if (elemId === 'freeze') {
-                    const sec = (freezeMs / 1000).toFixed(1);
                     this.logText.setColor('#38bdf8');
                     this.logText.setText(
                         targets.length > 1
-                            ? `${this.S.heroName} cast Frost Nova Lv.${spellLevel} (-${mpCost} MP) for ${totalDmgDealt} total Ice dmg${critNote} — froze ALL ${targets.length} enemies for ${sec}s!`
-                            : `${this.S.heroName} cast Frost Nova Lv.${spellLevel} (-${mpCost} MP)${critNote} for ${totalDmgDealt} Ice dmg — froze ${target.data.name} for ${sec}s!`
+                            ? `${this.S.heroName} cast Frost Nova Lv.${spellLevel} (-${mpCost} MP) for ${totalDmgDealt} total Ice dmg${critNote}${affNote} — froze ALL ${targets.length} enemies!`
+                            : `${this.S.heroName} cast Frost Nova Lv.${spellLevel} (-${mpCost} MP)${critNote} for ${totalDmgDealt} Ice dmg${affNote} — froze ${target.data.name} for ${singleFreezeSec}s!`
                     );
                 } else if (elemId === 'lightning') {
                     this.logText.setColor('#facc15');
                     this.logText.setText(
                         targets.length > 1
-                            ? `${this.S.heroName} cast Thunder Lv.${spellLevel} (-${mpCost} MP), striking ALL ${targets.length} enemies for ${totalDmgDealt} total Lightning dmg${critNote}!`
-                            : `${this.S.heroName} cast Thunder Lv.${spellLevel} (-${mpCost} MP)${critNote} on ${target.data.name} for ${totalDmgDealt} Lightning damage!`
+                            ? `${this.S.heroName} cast Thunder Lv.${spellLevel} (-${mpCost} MP), striking ALL ${targets.length} enemies for ${totalDmgDealt} total Lightning dmg${critNote}${affNote}!`
+                            : `${this.S.heroName} cast Thunder Lv.${spellLevel} (-${mpCost} MP)${critNote} on ${target.data.name} for ${totalDmgDealt} Lightning damage${affNote}!`
                     );
                 }
 
@@ -3665,8 +4409,10 @@
             destroyEnemy(enemy) {
                 if (!enemy) return;
                 if (enemy.idleTween) { enemy.idleTween.stop(); enemy.idleTween = null; }
+                if (enemy.rarityAuraTween) { enemy.rarityAuraTween.stop(); enemy.rarityAuraTween = null; }
                 if (enemy.shadow) { enemy.shadow.destroy(); enemy.shadow = null; }
                 if (enemy.bossAura) { enemy.bossAura.destroy(); enemy.bossAura = null; }
+                if (enemy.rarityAura) { enemy.rarityAura.destroy(); enemy.rarityAura = null; }
                 if (enemy.sprite) { enemy.sprite.destroy(); enemy.sprite = null; }
                 if (enemy.hitZone) { enemy.hitZone.destroy(); enemy.hitZone = null; }
                 if (enemy.targetMarker) { enemy.targetMarker.destroy(); enemy.targetMarker = null; }
@@ -3676,6 +4422,9 @@
                 if (enemy.hpText) { enemy.hpText.destroy(); enemy.hpText = null; }
                 if (enemy.atkBg) { enemy.atkBg.destroy(); enemy.atkBg = null; }
                 if (enemy.atkFill) { enemy.atkFill.destroy(); enemy.atkFill = null; }
+                if (enemy.affBg) { enemy.affBg.destroy(); enemy.affBg = null; }
+                if (enemy.affWeakText) { enemy.affWeakText.destroy(); enemy.affWeakText = null; }
+                if (enemy.affResText) { enemy.affResText.destroy(); enemy.affResText = null; }
             }
 
             clearCurrentMonster() {
@@ -3690,10 +4439,11 @@
             handleMonsterDefeated(enemy, deferWaveClear = false) {
                 const dropX = this.isPortrait ? 315 : enemy.baseX;
                 const dropY = this.L.dropY;
-                const defeatedName = enemy.data.name;
+                const rarity = enemy.rarity || ENEMY_RARITY_TIERS[0];
+                const defeatedName = enemy.fullName || enemy.data.name;
                 const wasBoss = !!enemy.isBoss;
-                const tierBoost = enemy.data.tierBoost;
-                const xpGain = Math.round(enemy.data.baseXp * (1 + Math.floor(this.S.kills / 5) * 0.2));
+                const tierBoost = enemy.data.tierBoost + (rarity.tierBonus || 0);
+                const xpGain = Math.round(enemy.data.baseXp * (1 + Math.floor(this.S.kills / 5) * 0.2) * (rarity.rewardMult || 1));
                 const baseGold = enemy.data.baseGold || 0;
 
                 this.destroyEnemy(enemy);
@@ -3706,7 +4456,7 @@
                 if (wasBoss) {
                     this.S.bossesDefeated++;
                     this.S.nextBossAt = this.S.kills + Phaser.Math.Between(9, 11);
-                    const bossGold = Math.round((60 + Math.floor(this.S.kills / 4) * 15) * this.S.bossesDefeated);
+                    const bossGold = Math.round((60 + Math.floor(this.S.kills / 4) * 15) * this.S.bossesDefeated * (rarity.rewardMult || 1));
                     this.S.gold += bossGold;
                     this.S.shopStock = rollShopStock(this.S.bossesDefeated);
                     this.S.gabbyQuip = 'You beat a Boss! I restocked fresh rare wares!';
@@ -3717,14 +4467,14 @@
                     });
 
                     this.spawnFloatingText(dropX, dropY - 98, `BOSS SLAIN! +${bossGold}g & 3 DROPS!`, '#fbbf24', this.isPortrait ? '15px' : '18px');
-                    for (const d of rollBossDrops(this.S.bossesDefeated)) {
+                    for (const d of rollBossDrops(this.S.bossesDefeated + Math.floor((rarity.rank || 0) / 2))) {
                         this.pendingDrops.push({ drop: d, sourceName: defeatedName });
                     }
                 } else {
                     // Drop scaled gold from every defeated monster + guaranteed 100% item drop
                     const goldScale = 1 + Math.floor(this.S.kills / 4) * 0.30 + this.S.bossesDefeated * 0.45;
                     const jitter = 0.85 + Math.random() * 0.30;
-                    const goldGain = Math.max(2, Math.round(baseGold * goldScale * jitter));
+                    const goldGain = Math.max(2, Math.round(baseGold * goldScale * jitter * (rarity.rewardMult || 1)));
                     this.S.gold += goldGain;
                     this.updateStatsDisplay();
                     this.spawnFloatingText(dropX + 30, dropY - 70, `+${goldGain}g`, '#fbbf24', '16px');
@@ -3751,6 +4501,7 @@
                 // Whole encounter cleared — present all collected drops!
                 this.queuedSpell = null;
                 this.targetEnemy = null;
+                this.updateMagicBarUI();
                 this.dropBatchTotal = this.pendingDrops.length;
                 this.dropBatchIndex = 0;
                 this.lastDropX = this.isPortrait ? 315 : this.L.enemyX;
@@ -3775,7 +4526,7 @@
                 const dropY = this.lastDropY;
 
                 if (drop.kind === 'potion') {
-                    this.spawnPotionDrop(dropX, dropY, labelName);
+                    this.spawnPotionDrop(dropX, dropY, drop, labelName);
                 } else if (drop.kind === 'gem') {
                     this.spawnGemDrop(dropX, dropY, drop, labelName);
                 } else if (this.isLowerTierThanEquipped(drop)) {
@@ -3785,24 +4536,26 @@
                 }
             }
 
-            spawnPotionDrop(x, y, defeatedName) {
-                this.logText.setColor('#fb923c');
-                this.logText.setText(`${defeatedName} dropped a Health Potion (+25% HP) — tap to collect!`);
+            spawnPotionDrop(x, y, drop, defeatedName) {
+                const tier = getHpPotionTier(drop && drop.potionId);
+                this.logText.setColor(tier.hex);
+                this.logText.setText(`${defeatedName} dropped a ${tier.name} (+${tier.label} HP) — tap to collect!`);
 
                 const beamH = this.isPortrait ? 210 : 300;
                 const c = this.add.container(x, y);
-                const beam = this.add.rectangle(0, -beamH / 2, 26, beamH, 0xf97316, 0.36);
-                const core = this.add.rectangle(0, -beamH / 2, 7, beamH, 0xffedd5, 0.72);
-                const ring = this.add.ellipse(0, 10, 72, 18, 0xf97316, 0.42).setStrokeStyle(2, 0xf97316, 0.95);
+                const beam = this.add.rectangle(0, -beamH / 2, tier.pct >= 1 ? 34 : 26, beamH, tier.color, tier.pct >= 1 ? 0.48 : 0.36);
+                const core = this.add.rectangle(0, -beamH / 2, tier.pct >= 1 ? 10 : 7, beamH, tier.pct >= 1 ? 0xfef08a : 0xffedd5, 0.78);
+                const ring = this.add.ellipse(0, 10, 72, 18, tier.color, 0.45).setStrokeStyle(2, tier.pct >= 1 ? 0xfbbf24 : tier.color, 0.95);
 
-                const bottleBody = this.add.circle(0, -22, 16, 0xea580c, 1).setStrokeStyle(2.5, 0xffffff, 0.95);
+                const bottleBody = this.add.circle(0, -22, tier.pct >= 1 ? 18 : 16, tier.fill, 1).setStrokeStyle(2.5, tier.pct >= 1 ? 0xfef08a : 0xffffff, 0.95);
                 const bottleNeck = this.add.rectangle(0, -40, 10, 10, 0xe2e8f0, 1).setStrokeStyle(1.5, 0x0f172a, 1);
-                const cork = this.add.rectangle(0, -46, 12, 5, 0x92400e, 1);
+                const cork = this.add.rectangle(0, -46, 12, 5, tier.pct >= 1 ? 0xfbbf24 : 0x92400e, 1);
 
-                const bw = this.isPortrait ? 196 : 205;
-                const badgeBg = this.add.rectangle(0, -80, bw, 42, 0x091326, 0.95).setStrokeStyle(2, 0xf97316, 1);
-                const t1 = this.add.text(0, -88, '[ POTION DROP ]', { fontSize: '10.5px', fontStyle: 'bold', color: '#fb923c' }).setOrigin(0.5);
-                const t2 = this.add.text(0, -72, 'Health Potion (+25% HP)', { fontSize: '12px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
+                const bw = this.isPortrait ? 210 : 228;
+                const badgeBg = this.add.rectangle(0, -80, bw, 42, 0x091326, 0.95).setStrokeStyle(2, tier.pct >= 1 ? 0xfbbf24 : tier.color, 1);
+                const dropHeader = tier.pct >= 1 ? '[ RARE ELIXIR DROP ]' : (tier.pct >= 0.5 ? '[ GREATER POTION ]' : '[ POTION DROP ]');
+                const t1 = this.add.text(0, -88, dropHeader, { fontSize: '10.5px', fontStyle: 'bold', color: tier.hex }).setOrigin(0.5);
+                const t2 = this.add.text(0, -72, `${tier.name} (+${tier.label} HP)`, { fontSize: '12px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
 
                 c.add([beam, core, ring, bottleNeck, cork, bottleBody, badgeBg, t1, t2]);
 
@@ -3818,11 +4571,16 @@
                     c.destroy();
                     hit.destroy();
 
-                    this.S.potions++;
+                    const newlyUnlocked = addHpPotion(this.S, tier.id, 1);
+                    const held = this.S.hpPotions[tier.id];
                     this.updateStatsDisplay();
-                    this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH, '+1 Potion', '#fb923c', '17px');
-                    this.logText.setColor('#fb923c');
-                    this.logText.setText(`Collected Health Potion! (Now holding ${this.S.potions})`);
+                    this.spawnFloatingText(this.mattBaseX, this.mattBaseY - this.L.mattH, `+1 ${tier.short}`, tier.hex, '17px');
+                    this.logText.setColor(tier.hex);
+                    this.logText.setText(
+                        newlyUnlocked
+                            ? `Unlocked ${tier.name} (+${tier.label} HP)! Tap ▲ next to HP Pot for [H] or buy in Gabby's Shop!`
+                            : `Collected ${tier.name} (+${tier.label} HP)! (Now holding ${held})`
+                    );
                     this.time.delayedCall(450, () => this.processNextDropOrSpawn());
                 });
             }
@@ -4316,6 +5074,150 @@
                 });
             }
 
+            openUpgradeModal(slotKey = null) {
+                const firstEquipped = EQUIP_SLOTS.find(s => this.S.equipment[s.key]);
+                const chosenKey = (slotKey && EQUIP_SLOTS.some(s => s.key === slotKey))
+                    ? slotKey
+                    : (firstEquipped ? firstEquipped.key : 'weapon');
+
+                const { c, cx, left, top, mw, mh } = this.createModalShell({
+                    width: this.isPortrait ? 430 : 590,
+                    height: this.isPortrait ? 470 : 410,
+                    borderColor: 0xfbbf24,
+                    depth: 110
+                });
+
+                c.add(this.add.text(left + 18, top + 14, 'EQUIPMENT FORGE — Level Up Gear', {
+                    fontSize: this.isPortrait ? '13.5px' : '15.5px', fontStyle: 'bold', color: '#fde047'
+                }));
+                c.add(this.add.text(left + 18, top + 34, `Gold: ${this.S.gold}g  •  Raise gear +1 Lv at a time (auto-promotes tier at thresholds!)`, {
+                    fontSize: this.isPortrait ? '9.5px' : '11px', color: '#cbd5e1'
+                }));
+
+                // 7 equipment slot tabs
+                const tabY = top + 70;
+                const tabGap = 4;
+                const tabW = Math.floor((mw - 36 - tabGap * (EQUIP_SLOTS.length - 1)) / EQUIP_SLOTS.length);
+                const shortLabels = { weapon: 'Wpn', shield: 'Shd', head: 'Hlm', shirt: 'Sht', pants: 'Pnt', footwear: 'Bts', ring: 'Rng' };
+                EQUIP_SLOTS.forEach((slot, i) => {
+                    const tx = left + 18 + tabW / 2 + i * (tabW + tabGap);
+                    const eq = this.S.equipment[slot.key];
+                    const active = slot.key === chosenKey;
+                    const borderCol = active ? 0xfbbf24 : (eq ? eq.tier.color : 0x334155);
+                    this.addModalButton(c, tx, tabY, tabW, 28, eq ? `${shortLabels[slot.key]} ${eq.level}` : shortLabels[slot.key], {
+                        bg: active ? 0x422006 : 0x0f172a,
+                        border: borderCol,
+                        color: active ? '#fef08a' : (eq ? eq.tier.hex : '#475569'),
+                        fontSize: this.isPortrait ? '9.5px' : '10.5px'
+                    }, () => this.openUpgradeModal(slot.key));
+                });
+
+                const item = this.S.equipment[chosenKey];
+                const slotSpec = EQUIP_SLOTS.find(s => s.key === chosenKey);
+                const cardX = left + 18;
+                const cardY = top + 96;
+                const cardW = mw - 36;
+                const cardH = mh - 118;
+
+                if (!item) {
+                    this.drawAccentCard(c, cardX, cardY, cardW, cardH, 0x334155, 0x0f172a, 0.9);
+                    c.add(this.add.text(cx, cardY + cardH / 2, `No ${slotSpec ? slotSpec.label : 'item'} equipped yet.\nDefeat monsters or visit Gabby's Shop to equip one!`, {
+                        fontSize: '13px', color: '#94a3b8', align: 'center'
+                    }).setOrigin(0.5));
+                    return;
+                }
+
+                const preview = getEquipmentNextLevelPreview(item);
+                const tier = item.tier;
+                this.drawAccentCard(c, cardX, cardY, cardW, cardH, preview && preview.promoted ? preview.nextTier.color : tier.color, 0x0f172a, 0.94);
+
+                c.add(this.add.text(cardX + 16, cardY + 12, `${slotSpec.label.toUpperCase()}  •  ${item.name}`, {
+                    fontSize: this.isPortrait ? '13px' : '15px', fontStyle: 'bold', color: '#f8fafc'
+                }));
+                c.add(this.add.text(cardX + cardW - 14, cardY + 14, `Lv.${item.level} ${tier.name}`, {
+                    fontSize: this.isPortrait ? '11.5px' : '13px', fontStyle: 'bold', color: tier.hex
+                }).setOrigin(1, 0));
+
+                // Tier threshold progress line
+                if (preview && preview.nextTierObj) {
+                    const progTxt = preview.promoted
+                        ? `★ NEXT UPGRADE PROMOTES TO ${preview.nextTier.name.toUpperCase()} TIER! (Lv.${preview.nextTier.minLv})`
+                        : `Next Tier: ${preview.nextTierObj.name} at Lv.${preview.nextTierObj.minLv} (${preview.levelsToNextTier} ${preview.levelsToNextTier === 1 ? 'level' : 'levels'} away)`;
+                    c.add(this.add.text(cardX + 16, cardY + 38, progTxt, {
+                        fontSize: this.isPortrait ? '10.5px' : '11.5px',
+                        fontStyle: 'bold',
+                        color: preview.promoted ? preview.nextTier.hex : '#94a3b8'
+                    }));
+                } else {
+                    c.add(this.add.text(cardX + 16, cardY + 38, `Highest Tier Reached (${tier.name} Lv.${item.level}/100)`, {
+                        fontSize: this.isPortrait ? '10.5px' : '11.5px', fontStyle: 'bold', color: '#fbbf24'
+                    }));
+                }
+
+                // Current vs Next Level stat comparison rows
+                const rows = [];
+                if (item.atk > 0 || (preview && preview.atk > 0))     rows.push({ label: 'ATK',   cur: item.atk,   nxt: preview ? preview.atk : item.atk,     suf: '' });
+                if (item.def > 0 || (preview && preview.def > 0))     rows.push({ label: 'DEF',   cur: item.def,   nxt: preview ? preview.def : item.def,     suf: '' });
+                if (item.hp > 0  || (preview && preview.hp > 0))      rows.push({ label: 'HP',    cur: item.hp,    nxt: preview ? preview.hp : item.hp,       suf: '' });
+                if (item.dodge > 0 || (preview && preview.dodge > 0)) rows.push({ label: 'DODGE', cur: item.dodge, nxt: preview ? preview.dodge : item.dodge, suf: '%' });
+
+                let statY = cardY + 68;
+                rows.forEach((r) => {
+                    const diff = r.nxt - r.cur;
+                    const rowBg = this.add.rectangle(cx, statY + 12, cardW - 32, 26, 0x091326, 0.92)
+                        .setStrokeStyle(1, 0x1e293b, 1);
+                    const lbl = this.add.text(cardX + 28, statY + 12, r.label, {
+                        fontSize: '11.5px', fontStyle: 'bold', color: '#94a3b8'
+                    }).setOrigin(0, 0.5);
+                    const valStr = preview
+                        ? `+${r.cur}${r.suf}   →   +${r.nxt}${r.suf}${diff > 0 ? `  (+${diff}${r.suf})` : ''}`
+                        : `+${r.cur}${r.suf} (MAX)`;
+                    const val = this.add.text(cardX + cardW - 28, statY + 12, valStr, {
+                        fontSize: '12px', fontStyle: 'bold', color: diff > 0 ? '#4ade80' : '#e2e8f0'
+                    }).setOrigin(1, 0.5);
+                    c.add([rowBg, lbl, val]);
+                    statY += 32;
+                });
+
+                if (preview && preview.gainsSocket) {
+                    c.add(this.add.text(cx, statY + 6, '★ BONUS: Promoting to Epic unlocks a 2nd Gem Socket!', {
+                        fontSize: '11px', fontStyle: 'bold', color: '#c084fc'
+                    }).setOrigin(0.5));
+                    statY += 22;
+                }
+
+                // Bottom action buttons: Upgrade +1 Level (+ Gems shortcut if socketable)
+                const btnY = cardY + cardH - 32;
+                if (preview) {
+                    const canAfford = this.S.gold >= preview.cost;
+                    const upBtnW = slotSpec.socketable ? (this.isPortrait ? 220 : 280) : (this.isPortrait ? 280 : 320);
+                    const upBtnX = slotSpec.socketable ? (cx - (this.isPortrait ? 58 : 72)) : cx;
+                    const btnText = preview.promoted
+                        ? `★ Promote to ${preview.nextTier.name} Lv.${preview.nextLevel} (${preview.cost}g)`
+                        : `▲ Upgrade to Lv.${preview.nextLevel} (${preview.cost}g)`;
+                    this.addModalButton(c, upBtnX, btnY, upBtnW, 38, btnText, {
+                        bg: canAfford ? (preview.promoted ? 0x713f12 : 0x166534) : 0x1e293b,
+                        border: canAfford ? (preview.promoted ? preview.nextTier.color : 0x4ade80) : 0x475569,
+                        color: canAfford ? '#ffffff' : '#64748b',
+                        fontSize: this.isPortrait ? '10.5px' : '12px',
+                        enabled: canAfford
+                    }, () => this.upgradeEquipmentSlot(chosenKey, true));
+                } else {
+                    c.add(this.add.text(slotSpec.socketable ? cx - 64 : cx, btnY, '★ MAX LEVEL REACHED (Lv.100 Mythic)', {
+                        fontSize: '12px', fontStyle: 'bold', color: '#fbbf24'
+                    }).setOrigin(0.5));
+                }
+
+                if (slotSpec.socketable) {
+                    this.addModalButton(c, cardX + cardW - (this.isPortrait ? 58 : 72), btnY, this.isPortrait ? 92 : 116, 38, 'Gems', {
+                        bg: 0x3b0764, border: 0xc084fc, color: '#f3e8ff', fontSize: '11.5px'
+                    }, () => {
+                        this.S.gemPage = 0;
+                        this.openGemModal(chosenKey);
+                    });
+                }
+            }
+
             openSugarStorageModal() {
                 // Sort Sugar's storage by rarity (Mythic -> Common), then level/power descending
                 this.S.sugarStorage.sort((a, b) =>
@@ -4618,45 +5520,86 @@
                 const potGap = 8;
                 const halfW = (rw - potGap) / 2;
 
-                const drawShopPotionCard = (px, title, sub, price, count, accentColor, accentHex, fillColor, onBuy) => {
-                    this.drawAccentCard(c, px, shelfTop, halfW, rh, accentColor, 0x0f172a, 0.92);
+                const drawTieredShopPotionCard = (px, kind) => {
+                    const meta = this.getPotionMeta(kind);
+                    const unlocked = this.getUnlockedPotionTiers(kind);
+                    if (!this[meta.shopKey] || !unlocked.some(t => t.id === this[meta.shopKey])) {
+                        this[meta.shopKey] = unlocked.some(t => t.id === this.S[meta.selectedKey])
+                            ? this.S[meta.selectedKey]
+                            : meta.defaultId;
+                    }
+                    const tier = meta.getTier(this[meta.shopKey]);
+                    const price = getBuyPrice({ kind: meta.dropKind, potionId: tier.id });
+                    const count = (this.S[meta.countsKey] && this.S[meta.countsKey][tier.id]) || 0;
                     const canAfford = this.S.gold >= price;
                     const p = this.isPortrait;
+
+                    this.drawAccentCard(c, px, shelfTop, halfW, rh, tier.color, 0x0f172a, 0.92);
+                    const onBuy = () => {
+                        this.S.gold -= price;
+                        meta.addFn(this.S, tier.id, 1);
+                        this.S.gabbyQuip = kind === 'hp'
+                            ? (tier.pct >= 1 ? `Finest Full HP Elixir in the realm, ${this.S.heroName}!` : `Smart choice! Stay healthy out there, ${this.S.heroName}!`)
+                            : (tier.pct >= 1 ? `Purest Full Mana Elixir in the dungeon, ${this.S.heroName}!` : `Pure arcane brew! Unleash your spells, ${this.S.heroName}!`);
+                        this.updateStatsDisplay();
+                        this.logText.setColor(tier.hex);
+                        this.logText.setText(`Bought a ${tier.name} (${tier.label}) from Gabby for ${price}g!`);
+                        this.openVendorShopModal();
+                    };
+
+                    if (unlocked.length <= 1) {
+                        c.add([
+                            this.add.circle(px + (p ? 18 : 20), shelfTop + (p ? 17 : rh / 2), p ? 7 : 9, tier.fill, 1).setStrokeStyle(1.5, 0xffffff, 0.9),
+                            this.add.text(px + (p ? 30 : 36), shelfTop + (p ? 7 : 10), `${kind === 'hp' ? 'HP Potion' : 'Mana Potion'} (${count})`, { fontSize: p ? '11px' : '12px', fontStyle: 'bold', color: tier.hex }),
+                            this.add.text(px + (p ? 30 : 36), shelfTop + (p ? 21 : 29), `Restores +25% ${meta.statLabel}`, { fontSize: p ? '9.5px' : '10px', color: '#cbd5e1' })
+                        ]);
+                        this.addModalButton(c, p ? px + halfW / 2 : px + halfW - 48, p ? shelfTop + rh - 15 : shelfTop + rh / 2, p ? halfW - 18 : 82, p ? 22 : 32, `Buy ${price}g`, {
+                            bg: canAfford ? 0x166534 : 0x1e293b,
+                            border: canAfford ? 0x4ade80 : 0x475569,
+                            color: canAfford ? '#ffffff' : '#64748b',
+                            fontSize: p ? '10.5px' : '11px',
+                            enabled: canAfford
+                        }, onBuy);
+                        return;
+                    }
+
                     c.add([
-                        this.add.circle(px + (p ? 18 : 20), shelfTop + (p ? 17 : rh / 2), p ? 7 : 9, fillColor, 1).setStrokeStyle(1.5, 0xffffff, 0.9),
-                        this.add.text(px + (p ? 30 : 36), shelfTop + (p ? 7 : 10), `${title} (${count})`, { fontSize: p ? '11px' : '12px', fontStyle: 'bold', color: accentHex }),
-                        this.add.text(px + (p ? 30 : 36), shelfTop + (p ? 21 : 29), sub, { fontSize: p ? '9.5px' : '10px', color: '#cbd5e1' })
+                        this.add.circle(px + (p ? 14 : 20), shelfTop + (p ? 13 : rh / 2), p ? 6 : 9, tier.fill, 1).setStrokeStyle(1.5, tier.pct >= 1 ? 0xfef08a : 0xffffff, 0.95),
+                        this.add.text(px + (p ? 24 : 36), shelfTop + (p ? 6 : 7), p ? `${tier.short} (${count})` : `${tier.name} (${count})`, {
+                            fontSize: p ? '10.5px' : '11.5px', fontStyle: 'bold', color: tier.hex
+                        })
                     ]);
-                    this.addModalButton(c, p ? px + halfW / 2 : px + halfW - 48, p ? shelfTop + rh - 15 : shelfTop + rh / 2, p ? halfW - 18 : 82, p ? 22 : 32, `Buy ${price}g`, {
+                    const tabW = p ? 46 : 44;
+                    const tabH = p ? 16 : 18;
+                    const tabGap = 4;
+                    const tabY = shelfTop + (p ? 30 : 37);
+                    const tabStartX = px + (p ? 24 : 36) + tabW / 2;
+                    unlocked.forEach((t, idx) => {
+                        const tx = tabStartX + idx * (tabW + tabGap);
+                        const active = t.id === tier.id;
+                        const tBg = this.add.rectangle(tx, tabY, tabW, tabH, active ? t.bg : 0x1e293b, 0.96)
+                            .setStrokeStyle(active ? 1.6 : 1, active ? 0xfde047 : t.color, active ? 1 : 0.65)
+                            .setInteractive({ useHandCursor: true });
+                        const tLbl = this.add.text(tx, tabY, t.label, {
+                            fontSize: p ? '9px' : '9.5px', fontStyle: 'bold', color: active ? '#fef08a' : t.textHex
+                        }).setOrigin(0.5);
+                        tBg.on('pointerdown', () => {
+                            this[meta.shopKey] = t.id;
+                            this.openVendorShopModal();
+                        });
+                        c.add([tBg, tLbl]);
+                    });
+                    this.addModalButton(c, p ? px + halfW / 2 : px + halfW - 48, p ? shelfTop + rh - 13 : shelfTop + rh / 2, p ? halfW - 18 : 82, p ? 20 : 32, `Buy ${price}g`, {
                         bg: canAfford ? 0x166534 : 0x1e293b,
                         border: canAfford ? 0x4ade80 : 0x475569,
                         color: canAfford ? '#ffffff' : '#64748b',
-                        fontSize: p ? '10.5px' : '11px',
+                        fontSize: p ? '10px' : '11px',
                         enabled: canAfford
                     }, onBuy);
                 };
 
-                const hpPotPrice = getBuyPrice({ kind: 'potion' });
-                drawShopPotionCard(rx, 'HP Potion', 'Restores +25% HP', hpPotPrice, this.S.potions, 0xf97316, '#fdba74', 0xea580c, () => {
-                    this.S.gold -= hpPotPrice;
-                    this.S.potions++;
-                    this.S.gabbyQuip = `Smart choice! Stay healthy out there, ${this.S.heroName}!`;
-                    this.updateStatsDisplay();
-                    this.logText.setColor('#fb923c');
-                    this.logText.setText(`Bought a Health Potion from Gabby for ${hpPotPrice}g!`);
-                    this.openVendorShopModal();
-                });
-
-                const mpPotPrice = getBuyPrice({ kind: 'manaPotion' });
-                drawShopPotionCard(rx + halfW + potGap, 'Mana Potion', 'Restores Full MP', mpPotPrice, this.S.manaPotions, 0x3b82f6, '#93c5fd', 0x2563eb, () => {
-                    this.S.gold -= mpPotPrice;
-                    this.S.manaPotions++;
-                    this.S.gabbyQuip = `Pure arcane brew! Unleash your spells, ${this.S.heroName}!`;
-                    this.updateStatsDisplay();
-                    this.logText.setColor('#60a5fa');
-                    this.logText.setText(`Bought a Mana Potion from Gabby for ${mpPotPrice}g!`);
-                    this.openVendorShopModal();
-                });
+                drawTieredShopPotionCard(rx, 'hp');
+                drawTieredShopPotionCard(rx + halfW + potGap, 'mp');
 
                 // Rows 1-4: Rotating Equipment & Gem stock
                 this.S.shopStock.forEach((entry, idx) => {
@@ -5062,8 +6005,13 @@
                     const sc = getScene();
                     if (sc) sc.updateStatsDisplay();
                 },
-                addPotions(count) {
-                    GAME_STATE.potions += count;
+                addPotions(count, potionId = 'hp25') {
+                    addHpPotion(GAME_STATE, potionId, count);
+                    const sc = getScene();
+                    if (sc) sc.updateStatsDisplay();
+                },
+                addManaPotions(count, potionId = 'mp25') {
+                    addMpPotion(GAME_STATE, potionId, count);
                     const sc = getScene();
                     if (sc) sc.updateStatsDisplay();
                 },
